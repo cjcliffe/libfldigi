@@ -21,3 +21,7 @@ target_compile_options(mfskdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
 add_executable(oliviadecode oliviadecode.c)
 target_link_libraries(oliviadecode PRIVATE fldigi wavutil)
 target_compile_options(oliviadecode PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+add_executable(contestiadecode contestiadecode.c)
+target_link_libraries(contestiadecode PRIVATE fldigi wavutil)
+target_compile_options(contestiadecode PRIVATE ${FLDIGI_STRICT_FLAGS})

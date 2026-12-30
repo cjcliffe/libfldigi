@@ -115,7 +115,7 @@ static void olivia_shape_ampshape(fldi_olivia_t *m)
 static int olivia_build(fldi_olivia_t *m,
     const fldi_olivia_config_t *cfg)
 {
-    double fc_double, tx_fcm, rx_fcm;
+    double fc_double, tx_fcm, rx_fcm, rx_fcm_stale;
     int fc_int;
 
     m->tones = cfg->tones;
@@ -135,9 +135,11 @@ static int olivia_build(fldi_olivia_t *m,
     if (m->reverse) {
         tx_fcm = (m->center_hz + fc_double) / 500.0;
         rx_fcm = (m->center_hz + (double)fc_int) / 500.0;
+        rx_fcm_stale = (1000.0 + (double)fc_int) / 500.0;
     } else {
         tx_fcm = (m->center_hz - fc_double) / 500.0;
         rx_fcm = (m->center_hz - (double)fc_int) / 500.0;
+        rx_fcm_stale = (1000.0 - (double)fc_int) / 500.0;
     }
     m->tx.contestia = 0;
     m->tx.tones = (size_t)m->tones;
@@ -156,8 +158,16 @@ static int olivia_build(fldi_olivia_t *m,
     m->rx.sync_threshold = olivia_squelch_threshold(m);
     m->rx.sample_rate = OLIVIA_RATE;
     m->rx.input_sample_rate = OLIVIA_RATE;
-    m->rx.fcm = (float)rx_fcm;
     m->rx.reverse = m->reverse;
+    /* Upstream init presets the receiver twice: restart runs
+     * with the modem default center, then the first receive
+     * call re-presets with the configured center. The first
+     * pass can clamp the sync margin and the second keeps
+     * it, so both run here. */
+    m->rx.fcm = (float)rx_fcm_stale;
+    if (pj_rx_preset(&m->rx) < 0)
+        return -1;
+    m->rx.fcm = (float)rx_fcm;
     if (pj_rx_preset(&m->rx) < 0)
         return -1;
     m->tone_bw =

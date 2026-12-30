@@ -59,6 +59,11 @@ the vendored DSP objects fold into the archive. Pass
   `fldi_olivia_rx_flush` drains trailing
   decoder state as raw bytes with no
   idle filtering.
+- Contestia: `fldi_contestia_rx_feed`
+  and `fldi_contestia_rx_flush` behave
+  like their Olivia counterparts at
+  8000 Hz, with the Contestia character
+  set and sync threshold.
 
 The `tools/` decoders show the full flow per
 mode, including WAV input. The WAV reader
@@ -95,6 +100,11 @@ library.
   8000 Hz with the transmit level
   applied. Scale float output to int16
   for playback.
+- Contestia: `fldi_contestia_tx_begin`,
+  `tx_putc`, `tx_idle`, and `tx_end`
+  behave like their Olivia counterparts
+  at 8000 Hz, ending with edge tones
+  and no trailing silence.
 
 ## Foundation modules
 

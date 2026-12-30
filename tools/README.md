@@ -24,5 +24,8 @@ Developer utilities, built with the tests:
   `--center`, `--reverse`, `--smargin`, `--sinteg`,
   `--no-8bit` override the defaults. The file rate
   must be 8000 Hz.
+- `contestiadecode <file.wav>` — decodes Contestia audio
+  to text, flushing trailing state; same options as
+  `oliviadecode`. The file rate must be 8000 Hz.
 
 Per-mode `decode` utilities land beside their modes.

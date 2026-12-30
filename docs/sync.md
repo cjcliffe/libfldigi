@@ -142,6 +142,20 @@ the suite.
 - Olivia leaves the demodulator
   equalizer off; upstream defaults it
   off and the modems never enable it.
+- Olivia and Contestia preset the
+  receiver twice per configuration,
+  mirroring upstream init: restart runs
+  with the modem default center, then
+  the first receive call re-presets with
+  the configured center. The first pass
+  can clamp the sync margin and the
+  second keeps it.
+- Contestia follows the same
+  deterministic rules as Olivia, with
+  the Contestia scrambling code,
+  six-bit character mapping, and a
+  default sync threshold of 3.0 instead
+  of an always-open gate.
 
 ## Deliberate deviations
 

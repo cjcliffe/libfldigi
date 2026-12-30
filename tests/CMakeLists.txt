@@ -6,7 +6,7 @@ if(MSVC)
     target_compile_definitions(wavutil PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
 
-foreach(name IN ITEMS version complex fft window resample wav fftfilt rtty cw dominoex mfsk olivia)
+foreach(name IN ITEMS version complex fft window resample wav fftfilt rtty cw dominoex mfsk olivia contestia)
     add_executable(test_${name} test_${name}.c)
     target_link_libraries(test_${name} PRIVATE fldigi)
     target_compile_options(test_${name} PRIVATE ${FLDIGI_STRICT_FLAGS})

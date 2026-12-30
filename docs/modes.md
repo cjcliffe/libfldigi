@@ -130,3 +130,27 @@ echo, the waterfall-derived signal
 metric, the sync scope and frequency
 display, and the 16-bit output
 helpers, which serve display code.
+
+## Contestia
+
+MFSK text mode sharing Olivia's
+modem core with a shorter block,
+uppercase-only character set, and its
+own scrambling code, in tone and
+bandwidth combinations from 4/125 to
+64/2000. The receiver gates decoded
+blocks on a sync threshold instead of
+printing everything. The transmitter
+frames the payload with edge tones
+and no trailing silence. Modules:
+`contestia`, `pj_core`. Upstream:
+`src/contestia/contestia.cxx`,
+`src/include/jalocha/pj_mfsk.h`,
+FLDigi 4.1.23.
+
+Stays out: the transmit monitor and
+echo, the waterfall-derived signal
+metric, the sync scope and frequency
+display, the 16-bit output helpers,
+and the lowercase receive transform,
+which callers apply themselves.
