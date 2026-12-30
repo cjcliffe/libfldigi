@@ -225,6 +225,21 @@ performs no allocation.
   follows the receive center exactly,
   and edges carry no PTT ramp since the
   modem never raises one.
+- PSK has no TX offset; transmit
+  follows the receive center exactly,
+  and OFDM modes use the fixed upstream
+  centers with the same clamp. Edge
+  ramps follow the modem's own
+  start/stop flags, which the postamble
+  consumes mid-stream on some families.
+- PSK zeroes the receive symbol pair
+  that upstream leaves uninitialized;
+  decoded messages match while
+  cold-start garbage may differ.
+- PSK runs the vestigial AFC servo
+  only where upstream feeds it
+  (multi-carrier vestigial modes); the
+  pilot tone stays out.
 
 ## Shared code
 

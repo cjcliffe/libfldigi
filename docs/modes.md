@@ -183,3 +183,35 @@ transmit monitor and echo, the sync
 scope and frequency display, and the
 mail-server signal reports, which serve
 other layers.
+
+## PSK
+
+Phase-shift-keyed text modes: BPSK,
+QPSK, 8PSK, PSKR, multi-carrier PSKR,
+and OFDM. Single-carrier modes run one
+differential detector; FEC families add
+convolutional coding with interleaving
+and dual Viterbi decoders voted by
+metric. Multi-carrier modes spread one
+coded stream over up to 32 carriers;
+OFDM modes add a vestigial sliding-DFT
+frequency servo. The receiver mixes
+per-carrier NCOs through raised-cosine
+or sinc filters, tracks symbol timing
+with an early-late loop, and gates
+output on a data-carrier detector with
+squelch. Modules: `psk`. Upstream:
+`src/psk/psk.cxx`,
+`src/psk/pskcoeff.cxx`,
+`src/psk/pskvaricode.cxx`,
+`src/mfsk/mfskvaricode.cxx`,
+`src/filters/filters.cxx`,
+`src/filters/viterbi.cxx`,
+`src/mfsk/interleave.cxx`, FLDigi 4.1.23.
+
+Stays out: the multi-channel viewer,
+the mail-server search and reports, the
+pilot tone, signal-quality meters and
+scopes, the IMD test signal, and the
+unused 16PSK paths, which serve other
+layers or no mode.

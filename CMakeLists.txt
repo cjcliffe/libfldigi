@@ -37,6 +37,7 @@ add_library(fldigi STATIC
     src/olivia.c
     src/contestia.c
     src/thor.c
+    src/psk.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
