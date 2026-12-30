@@ -37,3 +37,7 @@ target_compile_options(pskdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
 add_executable(throbdecode throbdecode.c)
 target_link_libraries(throbdecode PRIVATE fldigi wavutil)
 target_compile_options(throbdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+add_executable(ifkpdecode ifkpdecode.c)
+target_link_libraries(ifkpdecode PRIVATE fldigi wavutil)
+target_compile_options(ifkpdecode PRIVATE ${FLDIGI_STRICT_FLAGS})

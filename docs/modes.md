@@ -238,3 +238,25 @@ squelch. Modules: `throb`. Upstream:
 
 Stays out: the sync scope and signal
 display, which serve other layers.
+
+## IFKP
+
+Keyboard-chat MFSK at three baud
+rates. Each symbol keys one of 33
+tones spaced three FFT bins apart;
+tone differences map through a table
+to nibbles, and one or two nibbles
+carry each character. The receiver
+bandpasses the audio, runs windowed
+block FFTs, smooths each bin through
+a moving average, and accepts a tone
+after a dwell, gating output on a
+signal metric with squelch. Modules:
+`ifkp`. Upstream: `src/ifkp/ifkp.cxx`,
+`src/ifkp/ifkp_varicode.cxx`,
+`src/filters/filters.cxx`, FLDigi 4.1.23.
+
+Stays out: image and avatar send and
+receive, the heard and audit logs,
+and the callsign watch, which serve
+other layers.

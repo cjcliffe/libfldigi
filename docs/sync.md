@@ -251,6 +251,20 @@ performs no allocation.
   decisions, so vectors pin the exact
   prefix through the message plus
   count bounds.
+- IFKP has no TX offset; transmit
+  follows the receive center exactly,
+  and edges carry no PTT ramp since the
+  modem never raises one. The bin
+  smoothers run at length 3 as upstream
+  init sets them; the baud-sized
+  restart path is not modeled. The
+  symbol tracker, peak memory, and
+  channel gate that upstream leaves
+  uninitialized start dropped, clear,
+  and closed. Edge signal sums clamp
+  to the bin array; upstream reads
+  past it. Image triggers decode as
+  text; image reception stays out.
 
 ## Shared code
 
