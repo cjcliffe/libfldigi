@@ -71,3 +71,36 @@ Stays out: the signal viewer and sync scope,
 the waterfall-derived signal metric behind
 the squelch gate, and the transmit echo,
 which repeats the caller's input.
+
+## MFSK
+
+Multi-tone FSK text modes from MFSK4 to
+MFSK128 plus long-interleave 64L and
+128L variants, each symbol carrying a
+Gray-coded group of bits. The receiver
+mixes to baseband, filters through a
+Hilbert and bandpass FIR pair, and
+resolves tones with a sliding DFT,
+tracking symbol timing with a sync
+filter and frequency with an AFC loop,
+forming soft decisions with dynamic
+CWI avoidance and decoding them through
+a convolutional FEC layer with voting
+decoders on odd-bit modes. A picture
+header in the text stream switches the
+receiver to a timed skip that ends in a
+reset, matching the text the modem
+emits around picture traffic. The
+transmitter keys shaped constant-envelope
+tones. Modules: `mfsk`. Upstream:
+`src/mfsk/mfsk.cxx`,
+`src/mfsk/mfskvaricode.cxx`,
+`src/filters/filters.cxx`,
+`src/filters/viterbi.cxx`,
+`src/mfsk/interleave.cxx`, FLDigi 4.1.23.
+
+Stays out: picture send and receive,
+the signal viewer and sync scope, the
+waterfall-derived signal metric behind
+the squelch gate, and the transmit echo,
+which repeats the caller's input.

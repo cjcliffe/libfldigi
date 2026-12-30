@@ -15,5 +15,9 @@ Developer utilities, built with the tests:
   `--reverse`, `--no-filter` override the defaults, `--sec`
   prints the secondary stream. The file rate must be the
   speed's native rate.
+- `mfskdecode <file.wav>` — decodes MFSK audio to text;
+  `--mode`, `--center`, `--reverse`, `--no-afc` override
+  the defaults. The file rate must be the mode's native
+  rate.
 
 Per-mode `decode` utilities land beside their modes.

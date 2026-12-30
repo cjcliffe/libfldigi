@@ -47,6 +47,12 @@ the vendored DSP objects fold into the archive. Pass
   mono float samples at the speed's native
   rate and writes primary bytes plus a
   secondary stream to a second buffer.
+- MFSK: `fldi_mfsk_rx_feed` takes mono
+  float samples at the mode's native
+  rate and writes decoded bytes. AFC
+  drifts the receive center while
+  decoding; reset or reconfigure to
+  recenter.
 
 The `tools/` decoders show the full flow per
 mode, including WAV input. The WAV reader
@@ -71,6 +77,12 @@ library.
   rate with the transmit level applied.
   `tx_idle` sends secondary text. Scale
   float output to int16 for playback.
+- MFSK: `fldi_mfsk_tx_begin`, `tx_putc`,
+  `tx_idle`, and `tx_end` key
+  constant-envelope tones at the native
+  rate with the transmit level applied.
+  Scale float output to int16 for
+  playback.
 
 ## Foundation modules
 

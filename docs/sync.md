@@ -82,6 +82,33 @@ the suite.
 - DominoEX zero-initializes its symbol
   history; upstream reads fresh zero pages
   there in practice.
+- MFSK squelch: upstream gates decoded
+  characters on a signal metric; the port
+  takes an explicit open/closed gate,
+  default open, and keeps the metric only
+  to gate the AFC loop against a
+  configurable squelch value.
+- MFSK runs each mode at its native
+  rate only; upstream always resamples to
+  it. MFSK11 and MFSK22 run at 11025 Hz.
+- MFSK omits picture send and receive.
+  Decoded text still switches to the
+  timed picture skip and back, so text
+  around picture traffic matches; the
+  ENQ byte transmits as text instead of
+  triggering a picture send.
+- MFSK keeps its soft-decision noise
+  counters per context; upstream keeps
+  them in one process-wide table that is
+  never reset.
+- MFSK gray helpers keep upstream names
+  and bodies although the names read
+  swapped against convention.
+- MFSK cold-start acquisition decodes
+  near-tie symbol decisions on voting
+  modes; vectors pin the resulting
+  prefixes where the integer-quantized
+  decoder reproduces them exactly.
 
 ## Deliberate deviations
 
@@ -106,6 +133,12 @@ performs no allocation.
   follows the receive center exactly, and
   edges carry no PTT ramp since the modem
   never raises one.
+- MFSK has no TX offset; transmit
+  follows the receive center exactly.
+  Edge ramps follow the modem's own
+  start/stop flags, which fire at fixed
+  positions inside the framing rather
+  than at its ends.
 
 ## Shared code
 
