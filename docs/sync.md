@@ -182,6 +182,26 @@ the suite.
   and zero-initializes the transmit bit
   register whose high bits upstream
   never read.
+- FSQ gates decoded characters on the
+  upstream signal metric with an
+  explicit on/off switch and level,
+  defaulting to ungated, and keeps the
+  channel-gate open and close rules on
+  header, line, and trailer detection.
+- FSQ runs at 12000 Hz only; upstream
+  always resamples to it. The bin
+  smoothers run at length 4 and the
+  dwell at 3 hits, matching the
+  upstream configuration defaults; the
+  tuning knobs are not modeled.
+- FSQ starts the symbol tracker and
+  peak memory dropped and clear where
+  upstream leaves them uninitialized;
+  decoded messages match.
+- FSQ decodes the raw monitor stream
+  with the upstream control-character
+  rendering; directed-protocol actions,
+  relay, and display markers stay out.
 
 ## Deliberate deviations
 
@@ -265,6 +285,13 @@ performs no allocation.
   to the bin array; upstream reads
   past it. Image triggers decode as
   text; image reception stays out.
+- FSQ transmits at the fixed upstream
+  center of 1500 Hz while receive
+  follows the configured center, and
+  edges carry no PTT ramp since the
+  modem never raises one. The header
+  checksum uses the upstream CRC
+  without its lookup table.
 
 ## Shared code
 

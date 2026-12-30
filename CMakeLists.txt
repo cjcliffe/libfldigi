@@ -40,6 +40,7 @@ add_library(fldigi STATIC
     src/psk.c
     src/throb.c
     src/ifkp.c
+    src/fsq.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

@@ -260,3 +260,33 @@ Stays out: image and avatar send and
 receive, the heard and audit logs,
 and the callsign watch, which serve
 other layers.
+
+## FSQ
+
+Directed chat MFSK at five baud
+rates. Each symbol keys one of 33
+tones spaced three FFT bins apart;
+tone differences map through a table
+to nibbles, and one or two nibbles
+carry each character. Transmissions
+open with a callsign header and close
+with a trailer; the directed framing
+appends a callsign checksum. The
+receiver runs windowed block FFTs,
+smooths each bin through a moving
+average, and accepts a tone after a
+dwell, gating output on a signal
+metric with squelch. Transmit is
+fixed at 1500 Hz while receive
+follows the configured center.
+Modules: `fsq`. Upstream:
+`src/fsq/fsq.cxx`,
+`src/fsq/fsq_varicode.cxx`,
+`src/filters/filters.cxx`, FLDigi 4.1.23.
+
+Stays out: image send and receive,
+the FSQCAL and sounder exchanges,
+message relay and directed-protocol
+actions, the heard and audit logs,
+and delayed transmit, which serve
+other layers.
