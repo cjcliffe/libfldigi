@@ -310,3 +310,25 @@ Stays out: the dial-string wait and
 length modifiers, which parse caller
 configuration, and the key display,
 which serves another layer.
+
+## Feldhell
+
+Hellschreiber facsimile text in
+seven speed variants. Characters
+render through a raster font into
+pixel columns keyed as on-off tones,
+or as frequency shifts in the FSK
+variants, with shaped keying edges.
+The receiver demodulates columns of
+grayscale pixels through a Hilbert
+transform, mixer, and lowpass, with
+automatic gain, peak normalization,
+and squelch. Modules: `feld`.
+Upstream: `src/feld/feld.cxx`,
+`src/feld/feldfonts.cxx`,
+`src/filters/filters.cxx`,
+`src/filters/fftfilt.cxx`, FLDigi 4.1.23.
+
+Stays out: the raster display and
+marquee, which serve another layer;
+decoded output is raw pixel columns.

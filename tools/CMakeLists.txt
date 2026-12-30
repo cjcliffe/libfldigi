@@ -49,3 +49,7 @@ target_compile_options(fsqdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
 add_executable(dtmfdecode dtmfdecode.c)
 target_link_libraries(dtmfdecode PRIVATE fldigi wavutil)
 target_compile_options(dtmfdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+add_executable(felddecode felddecode.c)
+target_link_libraries(felddecode PRIVATE fldigi wavutil)
+target_compile_options(felddecode PRIVATE ${FLDIGI_STRICT_FLAGS})

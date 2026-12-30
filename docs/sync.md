@@ -218,6 +218,29 @@ the suite.
   shorter windows undercut the 4 ms
   edge taper and read out of bounds
   upstream.
+- Feldhell decodes grayscale pixel
+  columns, the modem's only receive
+  output, with the upstream column
+  assembly, repeats, inversion, gain,
+  and squelch rules.
+- Feldhell tests compare pixels past a
+  short warmup prefix within one gray
+  level; the peak normalization
+  amplifies the single-precision
+  filter's warmup noise past exact
+  matching on the first columns, and
+  boundary pixels flip by one level.
+- Feldhell starts the FSK phase memory
+  and the envelope peak tracker
+  dropped and clear where upstream
+  leaves them uninitialized; decoded
+  columns match past warmup.
+- Feldhell runs the receive lowpass at
+  the upstream computed bandwidths;
+  the runtime bandwidth control stays
+  out, as does the transmit monitor
+  that replays sent audio through the
+  receiver.
 
 ## Deliberate deviations
 

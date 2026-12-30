@@ -42,6 +42,7 @@ add_library(fldigi STATIC
     src/ifkp.c
     src/fsq.c
     src/dtmf.c
+    src/feld.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
