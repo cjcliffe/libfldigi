@@ -30,6 +30,7 @@ add_library(fldigi STATIC
     src/resample.c
     src/fftfilt.c
     src/rtty.c
+    src/cw.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

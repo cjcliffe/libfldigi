@@ -54,6 +54,14 @@ the suite.
   them process-global.
 - RTTY stop bits accept 1, 1.5, or 2; baud
   accepts 20 up to half the sample rate.
+- CW squelch: upstream gates key transitions
+  on a waterfall power metric; the port takes
+  an explicit open/closed gate, default open.
+- CW key shape, first-character, word-space,
+  and level state are per-context; upstream
+  keeps them process-global.
+- CW prosign bytes and morse table enables
+  default to upstream.
 
 ## Deliberate deviations
 
@@ -71,6 +79,8 @@ performs no allocation.
   stay double, matching upstream where fixed
   float rounding would drift or truncate.
 - RTTY has no TX offset; transmit follows
+  the receive center exactly.
+- CW has no TX offset; transmit follows
   the receive center exactly.
 
 ## Shared code

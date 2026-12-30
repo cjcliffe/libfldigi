@@ -38,6 +38,11 @@ the vendored DSP objects fold into the archive. Pass
   text. Native rate is 8000 Hz; other rates
   run directly since the filters scale with
   the configured rate.
+- CW: `fldi_cw_rx_feed` takes mono float
+  samples and writes decoded Morse text.
+  Native rate is 8000 Hz; other rates run
+  directly since the filters scale with
+  the configured rate.
 
 The `tools/` decoders show the full flow per
 mode, including WAV input. The WAV reader
@@ -51,6 +56,11 @@ library.
   audio at the modem rate, shaped by default
   with the transmit level applied. Scale
   float output to int16 for playback.
+- CW: `fldi_cw_tx_begin`, `tx_putc`, and
+  `tx_end` key a shaped sidetone at the
+  modem rate with the transmit level
+  applied. Scale float output to int16
+  for playback.
 
 ## Foundation modules
 

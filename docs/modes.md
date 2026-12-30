@@ -25,3 +25,24 @@ WinKeyer and Navigator keying, flrig FSK,
 synop weather decoding, video and text IDs,
 pretone, pseudo-FSK, and the waterfall-derived
 signal metric behind the squelch gate.
+
+## CW
+
+Morse telegraphy: dots and dashes key an
+audio sidetone, by default 18 words per
+minute at 1500 Hz with shaped edges. The
+receiver mixes the sidetone to baseband,
+filters it through the shared overlap-add
+convolver, and keys an attack/decay detector
+with adaptive thresholds feeding dot/dash
+timing, speed tracking, and a morse table
+lookup, optionally by nearest-neighbor row
+match. The transmitter shapes each element
+with a Hanning or Blackman edge. Modules:
+`cw`. Upstream: `src/cw_rtty/cw.cxx`,
+`src/cw_rtty/morse.cxx`, FLDigi 4.1.23.
+
+Stays out: the signal viewer, hardware and
+CAT keying lines, QSK audio, synop decoding,
+video and CW IDs, and the waterfall-derived
+signal metric behind the squelch gate.
