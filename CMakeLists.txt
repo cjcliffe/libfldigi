@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 3.14)
+project(libfldigi VERSION 0.1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+option(FLDIGI_BUILD_TESTS "Build libfldigi tests" ON)
+
+if(MSVC)
+    set(FLDIGI_STRICT_FLAGS /W4 /WX)
+else()
+    set(FLDIGI_STRICT_FLAGS -Wall -Wextra -Werror)
+endif()
+
+add_library(kissfft OBJECT
+    external/kissfft/kiss_fft.c
+    external/kissfft/kiss_fftr.c
+)
+target_include_directories(kissfft PUBLIC external/kissfft)
+if(MSVC)
+    # Vendored code builds at default warning level; silence its known warnings.
+    target_compile_options(kissfft PRIVATE /wd4267)
+endif()
+
+add_library(fldigi STATIC
+    src/version.c
+    src/fft.c
+    src/window.c
+    src/resample.c
+)
+target_include_directories(fldigi PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(fldigi PRIVATE kissfft)
+if(UNIX)
+    target_link_libraries(fldigi PUBLIC m)
+endif()
+
+target_compile_options(fldigi PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+if(FLDIGI_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+    add_subdirectory(tools)
+endif()
+
+include(GNUInstallDirs)
+install(TARGETS fldigi ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(DIRECTORY include/fldigi DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
