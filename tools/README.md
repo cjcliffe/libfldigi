@@ -19,5 +19,10 @@ Developer utilities, built with the tests:
   `--mode`, `--center`, `--reverse`, `--no-afc` override
   the defaults. The file rate must be the mode's native
   rate.
+- `oliviadecode <file.wav>` — decodes Olivia audio to
+  text, flushing trailing state; `--tones`, `--bw`,
+  `--center`, `--reverse`, `--smargin`, `--sinteg`,
+  `--no-8bit` override the defaults. The file rate
+  must be 8000 Hz.
 
 Per-mode `decode` utilities land beside their modes.

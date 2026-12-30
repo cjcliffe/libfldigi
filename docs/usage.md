@@ -53,6 +53,12 @@ the vendored DSP objects fold into the archive. Pass
   drifts the receive center while
   decoding; reset or reconfigure to
   recenter.
+- Olivia: `fldi_olivia_rx_feed` takes
+  mono float samples at 8000 Hz and
+  writes decoded bytes;
+  `fldi_olivia_rx_flush` drains trailing
+  decoder state as raw bytes with no
+  idle filtering.
 
 The `tools/` decoders show the full flow per
 mode, including WAV input. The WAV reader
@@ -83,6 +89,12 @@ library.
   rate with the transmit level applied.
   Scale float output to int16 for
   playback.
+- Olivia: `fldi_olivia_tx_begin`,
+  `tx_putc`, `tx_idle`, and `tx_end`
+  render edge tones and MFSK symbols at
+  8000 Hz with the transmit level
+  applied. Scale float output to int16
+  for playback.
 
 ## Foundation modules
 

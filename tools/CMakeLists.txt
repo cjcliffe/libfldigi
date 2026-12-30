@@ -17,3 +17,7 @@ target_compile_options(domexdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
 add_executable(mfskdecode mfskdecode.c)
 target_link_libraries(mfskdecode PRIVATE fldigi wavutil)
 target_compile_options(mfskdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+add_executable(oliviadecode oliviadecode.c)
+target_link_libraries(oliviadecode PRIVATE fldigi wavutil)
+target_compile_options(oliviadecode PRIVATE ${FLDIGI_STRICT_FLAGS})

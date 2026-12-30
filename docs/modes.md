@@ -104,3 +104,29 @@ the signal viewer and sync scope, the
 waterfall-derived signal metric behind
 the squelch gate, and the transmit echo,
 which repeats the caller's input.
+
+## Olivia
+
+MFSK text mode with Walsh-Hadamard
+forward error correction, in tone and
+bandwidth combinations from 4/125 to
+64/2000. Each block carries a few
+characters spread over dozens of
+symbols. The receiver equalizes the
+input spectrum, demodulates symbol
+slices with paired FFTs, and decodes
+every time and frequency alignment in
+parallel, integrating signal and noise
+to lock synchronization before
+printing. The transmitter frames the
+payload with edge tones. Modules:
+`olivia`, `pj_core`. Upstream:
+`src/olivia/olivia.cxx`,
+`src/include/jalocha/pj_mfsk.h`
+(Pawel Jalocha, SP9VRC), FLDigi 4.1.23.
+
+Stays out: the transmit monitor and
+echo, the waterfall-derived signal
+metric, the sync scope and frequency
+display, and the 16-bit output
+helpers, which serve display code.

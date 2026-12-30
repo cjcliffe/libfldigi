@@ -33,6 +33,8 @@ add_library(fldigi STATIC
     src/cw.c
     src/dominoex.c
     src/mfsk.c
+    src/pj_core.c
+    src/olivia.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

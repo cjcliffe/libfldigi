@@ -109,6 +109,39 @@ the suite.
   modes; vectors pin the resulting
   prefixes where the integer-quantized
   decoder reproduces them exactly.
+- Olivia shares its Jalocha DSP core
+  with Contestia through private
+  `src/pj_core.[ch]`, which stay out of
+  the install set; upstream shares
+  `pj_mfsk.h` the same way.
+- Olivia squelch: upstream derives the
+  sync threshold from a slider value
+  each receive call; the port takes an
+  explicit open/closed gate, default
+  open, with the slider mapped the same
+  way when closed.
+- Olivia transmit dither replicates the
+  C library random bit stream per
+  context, reseeded at each transmission
+  start; upstream consumes the
+  process-global generator.
+- Olivia cold-start acquisition and
+  tone-to-silence edges decode near-tie
+  decisions that float rounding flips,
+  so receive vectors pin the message
+  middle with a length bound.
+- Olivia sequence growth preserves
+  buffered data; upstream discards it
+  there. The preset headroom covers
+  every feed the suite issues, so the
+  paths coincide.
+- Olivia reads 0.0 for the sync-noise
+  cell past the last table row; upstream
+  reads past the buffer end there. The
+  suite never reaches it.
+- Olivia leaves the demodulator
+  equalizer off; upstream defaults it
+  off and the modems never enable it.
 
 ## Deliberate deviations
 
@@ -139,12 +172,27 @@ performs no allocation.
   start/stop flags, which fire at fixed
   positions inside the framing rather
   than at its ends.
+- Olivia has no TX offset; transmit
+  follows the receive center exactly.
+  Tones and bandwidth configure from
+  the upstream grid; the core still
+  clamps and quantizes defensively.
+- Olivia transmit start performs the
+  allocation-free equivalent of the
+  upstream re-preset, reaching the same
+  state.
 
 ## Shared code
 
 Message layers ride shared codecs rather than
 forking; shared numeric helpers port per mode
-as file-static copies. None recorded yet.
+as file-static copies.
+
+- The Olivia/Contestia Jalocha core ports
+  once as private `src/pj_core.[ch]`,
+  shared by both modems and kept out of
+  the install set; upstream shares
+  `pj_mfsk.h` between them the same way.
 
 ## File-backed state
 
