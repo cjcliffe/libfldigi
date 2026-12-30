@@ -4,5 +4,24 @@ What each supported mode is, how it works, and where
 it came from. History follows the project's own
 account; technical details match the code.
 
-No modes ported yet. Sections land here with their
-modules, in port order.
+## RTTY
+
+Baudot radioteletype: 5-bit characters sent as
+mark/space frequency-shift keying, by default 45
+baud with 170 Hz shift and 1.5 stop bits. The
+receiver mixes mark and space to baseband,
+filters each through the shared overlap-add
+convolver, and decides bits with an optimal
+automatic-threshold circuit feeding a start /
+data / stop framing machine. The transmitter
+shapes symbols with a raised-cosine shaper by
+default, or keys tones directly. Modules:
+`fftfilt`, `rtty`. Upstream:
+`src/cw_rtty/rtty.cxx`,
+`src/filters/fftfilt.cxx`, FLDigi 4.1.23.
+
+Stays out: the multichannel viewer, FSK and
+WinKeyer and Navigator keying, flrig FSK,
+synop weather decoding, video and text IDs,
+pretone, pseudo-FSK, and the waterfall-derived
+signal metric behind the squelch gate.

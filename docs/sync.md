@@ -37,7 +37,23 @@ names its tolerance:
 
 Where upstream reads uninitialized or stale
 state, the port takes a fixed rule pinned by
-the suite. None recorded yet.
+the suite.
+
+- RTTY squelch: upstream gates decoding on a
+  waterfall power metric; the port takes an
+  explicit open/closed gate, default open.
+- RTTY AFC: upstream clamps to the waterfall
+  view; the port clamps to an explicit window,
+  default 0 to 3000 Hz.
+- RTTY filter length follows the baud table
+  breakpoints by value (at most 110 baud takes
+  512, then 256, 128, 64), or an explicit
+  even length.
+- RTTY transmit normalization and the line
+  counter are per-context; upstream keeps
+  them process-global.
+- RTTY stop bits accept 1, 1.5, or 2; baud
+  accepts 20 up to half the sample rate.
 
 ## Deliberate deviations
 
@@ -46,6 +62,16 @@ arguments stay out. Module state becomes
 explicit arguments or workspace state; the
 caller provides buffers and the signal path
 performs no allocation.
+
+- The overlap-add convolver runs kissfft
+  instead of Green FFT with matching
+  composite scaling.
+- Signal samples are float; oscillator and
+  mixer phases and the shaper table build
+  stay double, matching upstream where fixed
+  float rounding would drift or truncate.
+- RTTY has no TX offset; transmit follows
+  the receive center exactly.
 
 ## Shared code
 

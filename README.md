@@ -11,16 +11,21 @@ resource-constrained and non-desktop targets.
 
 ### DSP foundation
 
-`complex`, `fft`, `window`, and `resample` are in place.
+`complex`, `fft`, `fftfilt`, `window`, and `resample` are
+in place.
 
 ### Modes
 
-No modes ported yet. Planned: CW, RTTY (with the shared FSK
-base), PSK (BPSK/QPSK/8PSK with FEC and multi-carrier
-variants), MFSK with Contestia, Olivia, DominoEX, Thor,
-Throb, Feldhell, IFKP, MT63, Wefax, Navtex with SITOR-B,
-FSQ, DTMF decoding, and the RSID mode identifier. Each
-mode section below names its modules as it lands.
+- RTTY (`rtty`): Baudot/ASCII FSK with shaped transmit,
+  verified both directions against the upstream modem.
+  The viewer, hardware keying, synop decoding, and IDs
+  stay out; see `docs/modes.md`.
+
+Planned: CW, PSK (BPSK/QPSK/8PSK with FEC and
+multi-carrier variants), MFSK with Contestia, Olivia,
+DominoEX, Thor, Throb, Feldhell, IFKP, MT63, Wefax,
+Navtex with SITOR-B, FSQ, DTMF decoding, and the RSID
+mode identifier.
 
 ## Layout
 

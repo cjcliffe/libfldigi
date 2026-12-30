@@ -28,6 +28,8 @@ add_library(fldigi STATIC
     src/fft.c
     src/window.c
     src/resample.c
+    src/fftfilt.c
+    src/rtty.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

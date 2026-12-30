@@ -24,30 +24,38 @@ the vendored DSP objects fold into the archive. Pass
 - Buffers: the caller provides all buffers. Length
   constants live next to each entry point; the signal
   path performs no allocation.
-- Reports: receivers deliver decoded text through a
-  caller callback with a context pointer.
+- Reports: receivers write decoded text into a
+  caller-provided buffer and report truncation
+  instead of overflowing it.
 - Failures: fallible calls return NULL or a negative
   value; `void` calls cannot fail. Headers document the
   contract per call.
 
 ## Receive
 
-Per-mode receive entry points land with their modes;
-each takes a capture and reports text through the
-callback. The `tools/` decoders show the full flow per
-mode, including WAV input and resampling. The WAV
-reader itself ships with the tests, not the
+- RTTY: `fldi_rtty_rx_feed` takes mono float
+  samples and writes decoded Baudot or ASCII
+  text. Native rate is 8000 Hz; other rates
+  run directly since the filters scale with
+  the configured rate.
+
+The `tools/` decoders show the full flow per
+mode, including WAV input. The WAV reader
+itself ships with the tests, not the
 library.
 
 ## Transmit
 
-Per-mode transmit entry points take text and render
-float audio at the modem rate. Scale float output to
-int16 for playback.
+- RTTY: `fldi_rtty_tx_begin`, `tx_putc`,
+  `tx_idle`, and `tx_end` render mono float
+  audio at the modem rate, shaped by default
+  with the transmit level applied. Scale
+  float output to int16 for playback.
 
 ## Foundation modules
 
 - `fft`: real and complex transforms over kissfft.
+- `fftfilt`: overlap-add FFT convolution filter.
 - `resample`: rational sample-rate conversion.
 - `window`: analysis window functions.
 - `complex`: single-precision complex helpers.
