@@ -215,3 +215,26 @@ pilot tone, signal-quality meters and
 scopes, the IMD test signal, and the
 unused 16PSK paths, which serve other
 layers or no mode.
+
+## THROB
+
+Tone-pair text modes at one, two, and
+four baud, in THROB and THROBX tone
+sets. Each symbol keys two shaped
+tones; THROB reaches shifted symbols
+through a shift pair while THROBX
+alternates idle and space symbols. The
+receiver mixes to baseband through a
+Hilbert filter, lowpasses through the
+shared overlap-add convolver, and
+correlates downsampled symbols against
+tone prototypes, tracking symbol timing
+with a pulse-matched sync filter and
+gating output on a signal metric with
+squelch. Modules: `throb`. Upstream:
+`src/throb/throb.cxx`,
+`src/filters/filters.cxx`,
+`src/filters/fftfilt.cxx`, FLDigi 4.1.23.
+
+Stays out: the sync scope and signal
+display, which serve other layers.

@@ -240,6 +240,17 @@ performs no allocation.
   only where upstream feeds it
   (multi-carrier vestigial modes); the
   pilot tone stays out.
+- THROB has no TX offset; transmit
+  follows the receive center exactly,
+  and edges carry no PTT ramp since the
+  modem never raises one. Decoded text
+  past the message (zero-tail tones) is
+  implementation-defined: the port
+  converts the convolver input to
+  float, which tips near-tie tone
+  decisions, so vectors pin the exact
+  prefix through the message plus
+  count bounds.
 
 ## Shared code
 
