@@ -10,5 +10,10 @@ Developer utilities, built with the tests:
 - `cwdecode <file.wav>` — decodes CW audio to text; `--wpm`,
   `--center`, `--bw`, `--som`, `--no-track` override the
   defaults.
+- `domexdecode <file.wav>` — decodes DominoEX audio to text;
+  `--mode`, `--center`, `--bw`, `--fec`, `--slowcpu`,
+  `--reverse`, `--no-filter` override the defaults, `--sec`
+  prints the secondary stream. The file rate must be the
+  speed's native rate.
 
 Per-mode `decode` utilities land beside their modes.

@@ -46,3 +46,28 @@ Stays out: the signal viewer, hardware and
 CAT keying lines, QSK audio, synop decoding,
 video and CW IDs, and the waterfall-derived
 signal metric behind the squelch gate.
+
+## DominoEX
+
+Incremental-frequency-keyed MFSK text mode in
+speeds from Micro to 88 baud, each tone step
+carrying a 4-bit nibble. The receiver mixes
+to baseband, filters through the shared
+overlap-add convolver, and resolves tones
+with a sliding DFT over several fractional
+paths, tracking symbol timing with a sync
+filter and decoding nibbles through a
+varicode table, with an optional convolutional
+FEC layer. A secondary text stream rides
+alongside the primary. The transmitter keys
+shaped constant-envelope tones. Modules:
+`dominoex`. Upstream: `src/dominoex/`,
+`src/mfsk/mfskvaricode.cxx`,
+`src/filters/filters.cxx`,
+`src/filters/viterbi.cxx`,
+`src/mfsk/interleave.cxx`, FLDigi 4.1.23.
+
+Stays out: the signal viewer and sync scope,
+the waterfall-derived signal metric behind
+the squelch gate, and the transmit echo,
+which repeats the caller's input.

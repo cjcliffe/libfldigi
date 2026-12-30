@@ -9,3 +9,7 @@ target_compile_options(rttydecode PRIVATE ${FLDIGI_STRICT_FLAGS})
 add_executable(cwdecode cwdecode.c)
 target_link_libraries(cwdecode PRIVATE fldigi wavutil)
 target_compile_options(cwdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+add_executable(domexdecode domexdecode.c)
+target_link_libraries(domexdecode PRIVATE fldigi wavutil)
+target_compile_options(domexdecode PRIVATE ${FLDIGI_STRICT_FLAGS})

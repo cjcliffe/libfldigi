@@ -62,6 +62,26 @@ the suite.
   keeps them process-global.
 - CW prosign bytes and morse table enables
   default to upstream.
+- DominoEX squelch: upstream gates decoded
+  characters on a signal metric; the port
+  takes an explicit open/closed gate,
+  default open.
+- DominoEX runs each speed at its native
+  rate only; upstream always resamples to
+  it. The secondary idle text defaults to
+  a fixed string; upstream appends its
+  own version number.
+- DominoEX slowcpu defaults to full
+  decoding; upstream auto-detects it from
+  CPU speed at first launch.
+- DominoEX cold-start acquisition and the
+  trailing tone-to-silence transition
+  decode near-tie symbol decisions that
+  float rounding flips, so receive vectors
+  pin the middle output between them.
+- DominoEX zero-initializes its symbol
+  history; upstream reads fresh zero pages
+  there in practice.
 
 ## Deliberate deviations
 
@@ -82,6 +102,10 @@ performs no allocation.
   the receive center exactly.
 - CW has no TX offset; transmit follows
   the receive center exactly.
+- DominoEX has no TX offset; transmit
+  follows the receive center exactly, and
+  edges carry no PTT ramp since the modem
+  never raises one.
 
 ## Shared code
 

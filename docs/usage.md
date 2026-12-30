@@ -43,6 +43,10 @@ the vendored DSP objects fold into the archive. Pass
   Native rate is 8000 Hz; other rates run
   directly since the filters scale with
   the configured rate.
+- DominoEX: `fldi_dominoex_rx_feed` takes
+  mono float samples at the speed's native
+  rate and writes primary bytes plus a
+  secondary stream to a second buffer.
 
 The `tools/` decoders show the full flow per
 mode, including WAV input. The WAV reader
@@ -61,6 +65,12 @@ library.
   modem rate with the transmit level
   applied. Scale float output to int16
   for playback.
+- DominoEX: `fldi_dominoex_tx_begin`,
+  `tx_putc`, `tx_idle`, and `tx_end` key
+  constant-envelope tones at the native
+  rate with the transmit level applied.
+  `tx_idle` sends secondary text. Scale
+  float output to int16 for playback.
 
 ## Foundation modules
 

@@ -31,6 +31,7 @@ add_library(fldigi STATIC
     src/fftfilt.c
     src/rtty.c
     src/cw.c
+    src/dominoex.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
