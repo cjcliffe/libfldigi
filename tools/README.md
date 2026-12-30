@@ -27,5 +27,11 @@ Developer utilities, built with the tests:
 - `contestiadecode <file.wav>` — decodes Contestia audio
   to text, flushing trailing state; same options as
   `oliviadecode`. The file rate must be 8000 Hz.
+- `thordecode <file.wav>` — decodes THOR audio to text;
+  `--mode`, `--center`, `--bw`, `--fastcpu`, `--reverse`,
+  `--no-filter`, `--hard-symbols`, `--hard-bits`,
+  `--no-preamble` override the defaults, `--sec` prints
+  the secondary stream instead. The file rate must
+  match the speed.
 
 Per-mode `decode` utilities land beside their modes.

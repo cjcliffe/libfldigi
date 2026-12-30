@@ -64,6 +64,10 @@ the vendored DSP objects fold into the archive. Pass
   like their Olivia counterparts at
   8000 Hz, with the Contestia character
   set and sync threshold.
+- THOR: `fldi_thor_rx_feed` takes mono
+  float samples at the speed's native
+  rate and writes primary bytes plus a
+  secondary stream to a second buffer.
 
 The `tools/` decoders show the full flow per
 mode, including WAV input. The WAV reader
@@ -105,6 +109,12 @@ library.
   behave like their Olivia counterparts
   at 8000 Hz, ending with edge tones
   and no trailing silence.
+- THOR: `fldi_thor_tx_begin`, `tx_putc`,
+  `tx_idle`, and `tx_end` key
+  constant-envelope tones at the native
+  rate with the transmit level applied.
+  `tx_idle` sends secondary text. Scale
+  float output to int16 for playback.
 
 ## Foundation modules
 

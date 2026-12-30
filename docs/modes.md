@@ -154,3 +154,32 @@ metric, the sync scope and frequency
 display, the 16-bit output helpers,
 and the lowercase receive transform,
 which callers apply themselves.
+
+## THOR
+
+Incremental-frequency-keyed MFSK text
+mode in speeds from Micro to 100 baud,
+each tone step carrying a 4-bit nibble
+through a convolutional FEC layer with
+interleaving and Viterbi decoding. The
+receiver mixes to baseband, filters
+through the shared overlap-add
+convolver, and resolves tones with a
+sliding DFT over several fractional
+paths, tracking symbol timing with a
+sync filter and decoding through soft
+or hard symbol and bit paths. A
+secondary text stream rides alongside
+the primary. The transmitter keys
+shaped constant-envelope tones.
+Modules: `thor`. Upstream:
+`src/thor/thor.cxx`,
+`src/thor/thorvaricode.cxx`,
+`src/filters/viterbi.cxx`,
+`src/mfsk/interleave.cxx`, FLDigi 4.1.23.
+
+Stays out: image send and receive, the
+transmit monitor and echo, the sync
+scope and frequency display, and the
+mail-server signal reports, which serve
+other layers.

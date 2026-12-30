@@ -156,6 +156,32 @@ the suite.
   six-bit character mapping, and a
   default sync threshold of 3.0 instead
   of an always-open gate.
+- THOR gates decoded characters on the
+  upstream signal metric with an
+  explicit on/off switch and level,
+  defaulting to ungated.
+- THOR runs each speed at its native
+  rate only; upstream always resamples
+  to it. THOR 5, 11, and 22 run at
+  11025 Hz. The secondary idle text
+  defaults to the upstream fallback
+  string, pinned to the upstream
+  release.
+- THOR slowcpu defaults to reduced
+  paths, matching the upstream
+  configuration default.
+- THOR cold-start acquisition and the
+  trailing tone-to-tone transition
+  decode near-tie decisions that float
+  rounding flips, so receive vectors
+  pin message contents between them.
+- THOR keeps the upstream integer
+  division in the fractional-path
+  mixer, reads the same fixed history
+  slots in the hard-decision CWI test,
+  and zero-initializes the transmit bit
+  register whose high bits upstream
+  never read.
 
 ## Deliberate deviations
 
@@ -195,6 +221,10 @@ performs no allocation.
   allocation-free equivalent of the
   upstream re-preset, reaching the same
   state.
+- THOR has no TX offset; transmit
+  follows the receive center exactly,
+  and edges carry no PTT ramp since the
+  modem never raises one.
 
 ## Shared code
 
