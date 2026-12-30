@@ -202,6 +202,22 @@ the suite.
   with the upstream control-character
   rendering; directed-protocol actions,
   relay, and display markers stay out.
+- DTMF decodes keys incrementally as
+  upstream batches them: characters on
+  rising edges, separators after four
+  silent frames with keys pending, and
+  batch resets after ten. Only delivery
+  timing differs, never content.
+- DTMF keeps the upstream third row
+  tone of 852 Hz and the double gap
+  after spaces; both read odd against
+  the standard and the comments but
+  match the code and the vectors.
+- DTMF rejects tone lengths under 4 ms
+  and rates outside 4000 to 192000 Hz;
+  shorter windows undercut the 4 ms
+  edge taper and read out of bounds
+  upstream.
 
 ## Deliberate deviations
 
@@ -292,6 +308,11 @@ performs no allocation.
   modem never raises one. The header
   checksum uses the upstream CRC
   without its lookup table.
+- DTMF sizes its edge taper to the
+  configured rate; upstream overflows
+  its fixed taper past 32000 Hz. The
+  frame assembler is per-context;
+  upstream keeps it process-global.
 
 ## Shared code
 

@@ -290,3 +290,23 @@ message relay and directed-protocol
 actions, the heard and audit logs,
 and delayed transmit, which serve
 other layers.
+
+## DTMF
+
+Dual-tone keypad signaling. Each
+key sends a row tone plus a column
+tone with shaped edges, followed by
+a gap; spaces send a double gap.
+The receiver runs Goertzel filters
+per frame, accepts the strongest
+row and column pair above a floor,
+and debounces keys across frames
+with silence gaps between batches.
+Modules: `dtmf`. Upstream:
+`src/dtmf/dtmf.cxx`,
+`src/filters/filters.cxx`, FLDigi 4.1.23.
+
+Stays out: the dial-string wait and
+length modifiers, which parse caller
+configuration, and the key display,
+which serves another layer.
