@@ -2,6 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include "wav.h"
 #include <fldigi/cw.h>
 
@@ -25,6 +29,9 @@ int main(int argc, char **argv)
     char *text;
     int i, nchars, cap;
 
+#ifdef _WIN32
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
     fldi_cw_default_config(&cfg);
     for (i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--wpm") && i + 1 < argc)

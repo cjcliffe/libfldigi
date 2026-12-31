@@ -424,7 +424,11 @@ GUIs, rig control, CAT/PTT, TX timing, audio
 input and output, logbooks, macros, waterfall
 and scope display, networking, and file
 outputs stay out, as do the measurement and
-analysis modems and the voice keyer.
+analysis modems and the voice keyer. WEFAX
+stays out as an image-only mode whose
+receiver couples to wall-clock timing and
+a map viewer; packet stays out as dead
+upstream code.
 
 ## Vendored third party
 

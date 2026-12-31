@@ -2,6 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include "wav.h"
 #include <fldigi/thor.h>
 
@@ -60,6 +64,9 @@ int main(int argc, char **argv)
     char *text, *sec;
     int i, nchars, sec_n, cap, native, show_sec = 0;
 
+#ifdef _WIN32
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
     fldi_thor_default_config(&cfg);
     for (i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--mode") && i + 1 < argc) {
