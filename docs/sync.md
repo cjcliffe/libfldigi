@@ -82,6 +82,13 @@ the suite.
 - DominoEX zero-initializes its symbol
   history; upstream reads fresh zero pages
   there in practice.
+- DominoEX loopback windows anchor at
+  the back: acquisition emits a short
+  toolchain-dependent transient before
+  the first stable character, so the
+  collected output must end with the
+  expected stable run preceded by at
+  most a few transient bytes.
 - MFSK squelch: upstream gates decoded
   characters on a signal metric; the port
   takes an explicit open/closed gate,
