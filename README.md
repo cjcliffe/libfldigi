@@ -16,16 +16,18 @@ in place.
 
 ### Modes
 
-- RTTY (`rtty`): Baudot/ASCII FSK with shaped transmit,
-  verified both directions against the upstream modem.
-  The viewer, hardware keying, synop decoding, and IDs
-  stay out; see `docs/modes.md`.
+All FLDigi RXTX text modes are ported and verified both
+directions against the upstream modems: RTTY, CW,
+DominoEX, MFSK, Olivia, Contestia, THOR, the PSK family
+(BPSK/QPSK/8PSK, PSKR, multi-carrier, OFDM), THROB, IFKP,
+FSQ, DTMF, Feldhell, NAVTEX/SITOR-B, and MT63. Per-mode
+scope notes live in `docs/modes.md`.
 
-Planned: CW, PSK (BPSK/QPSK/8PSK with FEC and
-multi-carrier variants), MFSK with Contestia, Olivia,
-DominoEX, Thor, Throb, Feldhell, IFKP, MT63, Wefax,
-Navtex with SITOR-B, FSQ, DTMF decoding, and the RSID
-mode identifier.
+Out of scope: WEFAX (image-only), packet (dead upstream),
+the measurement and analysis modems, and the voice
+keyer; see `docs/sync.md`.
+
+Possible follow-up: the RSID mode identifier.
 
 ## Layout
 
