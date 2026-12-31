@@ -332,3 +332,35 @@ Upstream: `src/feld/feld.cxx`,
 Stays out: the raster display and
 marquee, which serve another layer;
 decoded output is raw pixel columns.
+
+## NAVTEX
+
+Marine safety broadcast and SITOR-B
+collective FEC telex: 100 baud
+frequency-shift keying with 170 Hz
+shift carrying CCIR-476 7-bit
+characters, each repeated five
+characters later for time diversity.
+The receiver mixes mark and space to
+baseband through a matched lowpass
+pair, decides bits with an
+automatic-threshold discriminator,
+and tracks bit timing with an
+early/prompt/late multicorrelator,
+repairing failed characters from the
+repeat copy, the averaged pair, or a
+single-bit flip. Transmissions open
+with a phasing carrier and a ZCZC
+header and close with an NNNN
+trailer. Modules: `navtex`. Upstream:
+`src/navtex/navtex.cxx`,
+`src/filters/fftfilt.cxx`, FLDigi
+4.1.23.
+
+Stays out: message framing and header
+and trailer detection, the station
+catalog and ADIF/KML logs, the
+received-message queue, the AFC loop
+and waterfall signal metric, and the
+transmission-status display, which
+serve other layers.

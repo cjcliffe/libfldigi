@@ -53,3 +53,7 @@ target_compile_options(dtmfdecode PRIVATE ${FLDIGI_STRICT_FLAGS})
 add_executable(felddecode felddecode.c)
 target_link_libraries(felddecode PRIVATE fldigi wavutil)
 target_compile_options(felddecode PRIVATE ${FLDIGI_STRICT_FLAGS})
+
+add_executable(navtexdecode navtexdecode.c)
+target_link_libraries(navtexdecode PRIVATE fldigi wavutil)
+target_compile_options(navtexdecode PRIVATE ${FLDIGI_STRICT_FLAGS})

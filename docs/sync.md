@@ -241,6 +241,28 @@ the suite.
   out, as does the transmit monitor
   that replays sent audio through the
   receiver.
+- NAVTEX runs at 11025 Hz only.
+- NAVTEX runs the mark/space lowpass
+  pair in double precision through its
+  own radix-2 overlap-add convolver
+  with the upstream rtty response; the
+  multicorrelator timing loop walks on
+  single-precision envelope noise, so
+  the float shared core cannot hold it.
+- NAVTEX message framing, header and
+  trailer detection, the station
+  catalog, logging, the message queue,
+  the AFC loop, and the timeout flush
+  stay out; the NNNN trailer has no
+  signal-path effect upstream.
+- NAVTEX keeps the transmit oscillator
+  phase and the last-decoded-character
+  memory per context; upstream keeps
+  them process-global.
+- NAVTEX short-message tails drop
+  where the transmit bit grid runs
+  ahead of the receive grid; vectors
+  pin the resulting transcripts.
 
 ## Deliberate deviations
 
