@@ -364,3 +364,34 @@ received-message queue, the AFC loop
 and waterfall signal metric, and the
 transmission-status display, which
 serve other layers.
+
+## MT63
+
+Sixty-four-carrier differential BPSK
+OFDM with Walsh-Hadamard forward
+error correction and short or long
+interleaving, in 500, 1000, and 2000
+Hz bandwidths. Transmissions open
+with a tuning tone pair. The
+receiver splits and decimates the
+audio, tracks symbol time and
+frequency offset with integrated
+correlators, demodulates data
+slices against reference phases,
+and decodes every carrier offset
+in parallel, printing the best
+signal-to-noise alignment. Modules:
+`mt63`. Upstream: `src/mt63/mt63.cxx`,
+`src/mt63/mt63base.cxx`, the MT63
+subset of `src/mt63/dsp.cxx` (Pawel
+Jalocha, SP9VRC), FLDigi 4.1.23.
+
+Stays out: the signal viewer and
+sync scope, the waterfall-derived
+signal metric behind the squelch
+gate, the transmit-side receive
+drain, the tune and silence
+senders, and the carrier-mark and
+drift-simulator paths, which are
+dead, meters, or serve other
+layers.

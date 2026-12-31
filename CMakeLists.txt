@@ -44,6 +44,7 @@ add_library(fldigi STATIC
     src/dtmf.c
     src/feld.c
     src/navtex.c
+    src/mt63.c
 )
 target_include_directories(fldigi PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

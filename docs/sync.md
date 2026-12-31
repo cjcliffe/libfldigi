@@ -263,6 +263,34 @@ the suite.
   where the transmit bit grid runs
   ahead of the receive grid; vectors
   pin the resulting transcripts.
+- MT63 squelch: upstream gates
+  decoded characters on a waterfall
+  power metric; the port takes an
+  explicit open/closed gate with a
+  level against the decoder signal
+  estimate, default open.
+- MT63 transmit dither replicates
+  the C library random bit stream
+  per context, never reseeded;
+  upstream consumes the
+  process-global generator.
+- MT63 zero-initializes correlator,
+  slice, pipe, and window state
+  that upstream leaves
+  uninitialized; decoded
+  transcripts match.
+- MT63 masks the data scan start
+  into the FFT window; upstream
+  reads past the buffer for 500 Hz
+  modes centered high, confirmed
+  with a sanitizer. Vectors pin
+  defined centers, where the mask
+  is the identity.
+- MT63 leaves the transmit-side
+  receive drain out; callers run
+  the explicit flush, which drops
+  the final block exactly as
+  upstream does.
 
 ## Deliberate deviations
 
@@ -358,6 +386,13 @@ performs no allocation.
   its fixed taper past 32000 Hz. The
   frame assembler is per-context;
   upstream keeps it process-global.
+- MT63 has no TX offset; transmit
+  follows the receive center
+  exactly. The tune and silence
+  senders, carrier mark, drift
+  simulator, and scope taps stay
+  out as dead, meter, or display
+  code.
 
 ## Shared code
 
