@@ -6,32 +6,61 @@
 
 #include <fldigi/contestia.h>
 
-#include "vectors/cty_tx_def.inc"
-#include "vectors/cty_tx_alt.inc"
-#include "vectors/cty_tx_rev.inc"
-#include "vectors/cty_tx_x8bit.inc"
-#include "vectors/cty_tx_notones.inc"
-#include "vectors/cty_tx_sync.inc"
-#include "vectors/cty_tx_ms1_0.inc"
-#include "vectors/cty_tx_ms1_1.inc"
-#include "vectors/cty_tx_ms1_2.inc"
-#include "vectors/cty_tx_ms1_3.inc"
-#include "vectors/cty_tx_ms1_4.inc"
-#include "vectors/cty_tx_ms2_0.inc"
-#include "vectors/cty_tx_ms2_1.inc"
-#include "vectors/cty_tx_ms2_2.inc"
-#include "vectors/cty_tx_ms2_3.inc"
-#include "vectors/cty_tx_ms2_4.inc"
-#include "vectors/cty_tx_ms3_1.inc"
-#include "vectors/cty_tx_ms3_2.inc"
-#include "vectors/cty_tx_ms3_3.inc"
-#include "vectors/cty_tx_ms3_4.inc"
-#include "vectors/cty_tx_ms4_3.inc"
-#include "vectors/cty_tx_ms4_4.inc"
-#include "vectors/cty_tx_ms5_2.inc"
-#include "vectors/cty_tx_ms5_3.inc"
-#include "vectors/cty_tx_ms5_4.inc"
+#include "vectors/contestia_meta.inc"
+#include "wav.h"
 #include "vectors/conty_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *cty_tx_def;
+static int cty_tx_def_n;
+static int16_t *cty_tx_alt;
+static int cty_tx_alt_n;
+static int16_t *cty_tx_rev;
+static int cty_tx_rev_n;
+static int16_t *cty_tx_x8bit;
+static int cty_tx_x8bit_n;
+static int16_t *cty_tx_notones;
+static int cty_tx_notones_n;
+static int16_t *cty_tx_sync;
+static int cty_tx_sync_n;
+static int16_t *cty_tx_ms1_0;
+static int cty_tx_ms1_0_n;
+static int16_t *cty_tx_ms1_1;
+static int cty_tx_ms1_1_n;
+static int16_t *cty_tx_ms1_2;
+static int cty_tx_ms1_2_n;
+static int16_t *cty_tx_ms1_3;
+static int cty_tx_ms1_3_n;
+static int16_t *cty_tx_ms1_4;
+static int cty_tx_ms1_4_n;
+static int16_t *cty_tx_ms2_0;
+static int cty_tx_ms2_0_n;
+static int16_t *cty_tx_ms2_1;
+static int cty_tx_ms2_1_n;
+static int16_t *cty_tx_ms2_2;
+static int cty_tx_ms2_2_n;
+static int16_t *cty_tx_ms2_3;
+static int cty_tx_ms2_3_n;
+static int16_t *cty_tx_ms2_4;
+static int cty_tx_ms2_4_n;
+static int16_t *cty_tx_ms3_1;
+static int cty_tx_ms3_1_n;
+static int16_t *cty_tx_ms3_2;
+static int cty_tx_ms3_2_n;
+static int16_t *cty_tx_ms3_3;
+static int cty_tx_ms3_3_n;
+static int16_t *cty_tx_ms3_4;
+static int cty_tx_ms3_4_n;
+static int16_t *cty_tx_ms4_3;
+static int cty_tx_ms4_3_n;
+static int16_t *cty_tx_ms4_4;
+static int cty_tx_ms4_4_n;
+static int16_t *cty_tx_ms5_2;
+static int cty_tx_ms5_2_n;
+static int16_t *cty_tx_ms5_3;
+static int cty_tx_ms5_3_n;
+static int16_t *cty_tx_ms5_4;
+static int cty_tx_ms5_4_n;
 
 #define TEST_TOL 1e-4f
 
@@ -166,90 +195,91 @@ typedef struct {
     int fl_trim;
 } contestia_case;
 
-#define CTY_CASE(tag_, t_, b_, vec_, msg_, dec_, rx_, fl_, rev_, \
+#define CTY_CASE(tag_, t_, b_, msg_, dec_, rx_, fl_, rev_, \
     bit8_, st_, sm_, si_, bps_, rtrim_, ftrim_) \
-    { tag_, t_, b_, vec_, 0, 0, msg_, 0, dec_, 0, rx_, 0, fl_, 0, \
+    { tag_, t_, b_, NULL, 0, 0, msg_, 0, dec_, 0, rx_, 0, fl_, 0, \
       rev_, bit8_, st_, sm_, si_, bps_, rtrim_, ftrim_ }
 
 static contestia_case cases[] = {
-    CTY_CASE("def", 8, 500, cty_tx_def, cty_msg_def,
+    CTY_CASE("def", 8, 500, cty_msg_def,
         cty_msg_def, cty_rx_def, cty_fl_def, 0, 1, 1, 8, 4, 3,
         0, 0),
-    CTY_CASE("alt", 32, 1000, cty_tx_alt, cty_msg_alt,
+    CTY_CASE("alt", 32, 1000, cty_msg_alt,
         cty_msg_alt, cty_rx_alt, cty_fl_alt, 0, 1, 1, 8, 4, 5,
         0, 0),
-    CTY_CASE("rev", 8, 500, cty_tx_rev, cty_msg_rev,
+    CTY_CASE("rev", 8, 500, cty_msg_rev,
         cty_msg_rev, cty_rx_rev, cty_fl_rev, 1, 1, 1, 8, 4, 3,
         0, 0),
-    CTY_CASE("x8bit", 8, 500, cty_tx_x8bit, cty_msg_x8bit,
+    CTY_CASE("x8bit", 8, 500, cty_msg_x8bit,
         cty_msg_x8bit_dec, cty_rx_x8bit, cty_fl_x8bit, 0, 0, 1,
         8, 4, 3, 0, 1),
-    CTY_CASE("notones", 8, 500, cty_tx_notones, cty_msg_notones,
+    CTY_CASE("notones", 8, 500, cty_msg_notones,
         cty_msg_notones, cty_rx_notones, cty_fl_notones, 0, 1,
         0, 8, 4, 3, 0, 0),
-    CTY_CASE("sync", 8, 500, cty_tx_sync, cty_msg_sync,
+    CTY_CASE("sync", 8, 500, cty_msg_sync,
         cty_msg_sync, cty_rx_sync, cty_fl_sync, 0, 1, 1, 4, 2,
         3, 1, 1),
-    CTY_CASE("ms1_0", 4, 125, cty_tx_ms1_0, cty_msg_ms1_0,
+    CTY_CASE("ms1_0", 4, 125, cty_msg_ms1_0,
         cty_msg_ms1_0, cty_rx_ms1_0, cty_fl_ms1_0, 0, 1, 1, 8,
         4, 2, 0, 0),
-    CTY_CASE("ms1_1", 4, 250, cty_tx_ms1_1, cty_msg_ms1_1,
+    CTY_CASE("ms1_1", 4, 250, cty_msg_ms1_1,
         cty_msg_ms1_1, cty_rx_ms1_1, cty_fl_ms1_1, 0, 1, 1, 8,
         4, 2, 0, 0),
-    CTY_CASE("ms1_2", 4, 500, cty_tx_ms1_2, cty_msg_ms1_2,
+    CTY_CASE("ms1_2", 4, 500, cty_msg_ms1_2,
         cty_msg_ms1_2, cty_rx_ms1_2, cty_fl_ms1_2, 0, 1, 1, 8,
         4, 2, 0, 0),
-    CTY_CASE("ms1_3", 4, 1000, cty_tx_ms1_3, cty_msg_ms1_3,
+    CTY_CASE("ms1_3", 4, 1000, cty_msg_ms1_3,
         cty_msg_ms1_3, cty_rx_ms1_3, cty_fl_ms1_3, 0, 1, 1, 8,
         4, 2, 0, 0),
-    CTY_CASE("ms1_4", 4, 2000, cty_tx_ms1_4, cty_msg_ms1_4,
+    CTY_CASE("ms1_4", 4, 2000, cty_msg_ms1_4,
         cty_msg_ms1_4, cty_rx_ms1_4, cty_fl_ms1_4, 0, 1, 1, 8,
         4, 2, 0, 0),
-    CTY_CASE("ms2_0", 8, 125, cty_tx_ms2_0, cty_msg_ms2_0,
+    CTY_CASE("ms2_0", 8, 125, cty_msg_ms2_0,
         cty_msg_ms2_0, cty_rx_ms2_0, cty_fl_ms2_0, 0, 1, 1, 8,
         4, 3, 0, 0),
-    CTY_CASE("ms2_1", 8, 250, cty_tx_ms2_1, cty_msg_ms2_1,
+    CTY_CASE("ms2_1", 8, 250, cty_msg_ms2_1,
         cty_msg_ms2_1, cty_rx_ms2_1, cty_fl_ms2_1, 0, 1, 1, 8,
         4, 3, 0, 0),
-    CTY_CASE("ms2_2", 8, 500, cty_tx_ms2_2, cty_msg_ms2_2,
+    CTY_CASE("ms2_2", 8, 500, cty_msg_ms2_2,
         cty_msg_ms2_2, cty_rx_ms2_2, cty_fl_ms2_2, 0, 1, 1, 8,
         4, 3, 0, 0),
-    CTY_CASE("ms2_3", 8, 1000, cty_tx_ms2_3, cty_msg_ms2_3,
+    CTY_CASE("ms2_3", 8, 1000, cty_msg_ms2_3,
         cty_msg_ms2_3, cty_rx_ms2_3, cty_fl_ms2_3, 0, 1, 1, 8,
         4, 3, 0, 0),
-    CTY_CASE("ms2_4", 8, 2000, cty_tx_ms2_4, cty_msg_ms2_4,
+    CTY_CASE("ms2_4", 8, 2000, cty_msg_ms2_4,
         cty_msg_ms2_4, cty_rx_ms2_4, cty_fl_ms2_4, 0, 1, 1, 8,
         4, 3, 0, 0),
-    CTY_CASE("ms3_1", 16, 250, cty_tx_ms3_1, cty_msg_ms3_1,
+    CTY_CASE("ms3_1", 16, 250, cty_msg_ms3_1,
         cty_msg_ms3_1, cty_rx_ms3_1, cty_fl_ms3_1, 0, 1, 1, 8,
         4, 4, 0, 0),
-    CTY_CASE("ms3_2", 16, 500, cty_tx_ms3_2, cty_msg_ms3_2,
+    CTY_CASE("ms3_2", 16, 500, cty_msg_ms3_2,
         cty_msg_ms3_2, cty_rx_ms3_2, cty_fl_ms3_2, 0, 1, 1, 8,
         4, 4, 0, 0),
-    CTY_CASE("ms3_3", 16, 1000, cty_tx_ms3_3, cty_msg_ms3_3,
+    CTY_CASE("ms3_3", 16, 1000, cty_msg_ms3_3,
         cty_msg_ms3_3, cty_rx_ms3_3, cty_fl_ms3_3, 0, 1, 1, 8,
         4, 4, 0, 0),
-    CTY_CASE("ms3_4", 16, 2000, cty_tx_ms3_4, cty_msg_ms3_4,
+    CTY_CASE("ms3_4", 16, 2000, cty_msg_ms3_4,
         cty_msg_ms3_4, cty_rx_ms3_4, cty_fl_ms3_4, 0, 1, 1, 8,
         4, 4, 0, 0),
-    CTY_CASE("ms4_3", 32, 1000, cty_tx_ms4_3, cty_msg_ms4_3,
+    CTY_CASE("ms4_3", 32, 1000, cty_msg_ms4_3,
         cty_msg_ms4_3, cty_rx_ms4_3, cty_fl_ms4_3, 0, 1, 1, 8,
         4, 5, 0, 0),
-    CTY_CASE("ms4_4", 32, 2000, cty_tx_ms4_4, cty_msg_ms4_4,
+    CTY_CASE("ms4_4", 32, 2000, cty_msg_ms4_4,
         cty_msg_ms4_4, cty_rx_ms4_4, cty_fl_ms4_4, 0, 1, 1, 8,
         4, 5, 0, 0),
-    CTY_CASE("ms5_2", 64, 500, cty_tx_ms5_2, cty_msg_ms5_2,
+    CTY_CASE("ms5_2", 64, 500, cty_msg_ms5_2,
         cty_msg_ms5_2, cty_rx_ms5_2, cty_fl_ms5_2, 0, 1, 1, 8,
         4, 6, 0, 0),
-    CTY_CASE("ms5_3", 64, 1000, cty_tx_ms5_3, cty_msg_ms5_3,
+    CTY_CASE("ms5_3", 64, 1000, cty_msg_ms5_3,
         cty_msg_ms5_3, cty_rx_ms5_3, cty_fl_ms5_3, 0, 1, 1, 8,
         4, 6, 0, 0),
-    CTY_CASE("ms5_4", 64, 2000, cty_tx_ms5_4, cty_msg_ms5_4,
+    CTY_CASE("ms5_4", 64, 2000, cty_msg_ms5_4,
         cty_msg_ms5_4, cty_rx_ms5_4, cty_fl_ms5_4, 0, 1, 1, 8,
         4, 6, 0, 0),
 };
 
 #define CTY_COUNTS(i_, vec_, msg_, dec_, rx_, fl_) \
+    cases[i_].vec = vec_; \
     cases[i_].vec_n = vec_##_n; \
     cases[i_].vec_txn = vec_##_txn; \
     cases[i_].msg_n = msg_##_n; \
@@ -639,8 +669,166 @@ static void test_loopback(void)
     fldi_contestia_free(rx);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_def.wav",
+            cty_tx_def_rate, &cty_tx_def, &cty_tx_def_n) != 0) {
+        printf("cannot load cty_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_alt.wav",
+            cty_tx_alt_rate, &cty_tx_alt, &cty_tx_alt_n) != 0) {
+        printf("cannot load cty_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_rev.wav",
+            cty_tx_rev_rate, &cty_tx_rev, &cty_tx_rev_n) != 0) {
+        printf("cannot load cty_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_x8bit.wav",
+            cty_tx_x8bit_rate, &cty_tx_x8bit, &cty_tx_x8bit_n) != 0) {
+        printf("cannot load cty_tx_x8bit.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_notones.wav",
+            cty_tx_notones_rate, &cty_tx_notones, &cty_tx_notones_n) != 0) {
+        printf("cannot load cty_tx_notones.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_sync.wav",
+            cty_tx_sync_rate, &cty_tx_sync, &cty_tx_sync_n) != 0) {
+        printf("cannot load cty_tx_sync.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms1_0.wav",
+            cty_tx_ms1_0_rate, &cty_tx_ms1_0, &cty_tx_ms1_0_n) != 0) {
+        printf("cannot load cty_tx_ms1_0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms1_1.wav",
+            cty_tx_ms1_1_rate, &cty_tx_ms1_1, &cty_tx_ms1_1_n) != 0) {
+        printf("cannot load cty_tx_ms1_1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms1_2.wav",
+            cty_tx_ms1_2_rate, &cty_tx_ms1_2, &cty_tx_ms1_2_n) != 0) {
+        printf("cannot load cty_tx_ms1_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms1_3.wav",
+            cty_tx_ms1_3_rate, &cty_tx_ms1_3, &cty_tx_ms1_3_n) != 0) {
+        printf("cannot load cty_tx_ms1_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms1_4.wav",
+            cty_tx_ms1_4_rate, &cty_tx_ms1_4, &cty_tx_ms1_4_n) != 0) {
+        printf("cannot load cty_tx_ms1_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms2_0.wav",
+            cty_tx_ms2_0_rate, &cty_tx_ms2_0, &cty_tx_ms2_0_n) != 0) {
+        printf("cannot load cty_tx_ms2_0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms2_1.wav",
+            cty_tx_ms2_1_rate, &cty_tx_ms2_1, &cty_tx_ms2_1_n) != 0) {
+        printf("cannot load cty_tx_ms2_1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms2_2.wav",
+            cty_tx_ms2_2_rate, &cty_tx_ms2_2, &cty_tx_ms2_2_n) != 0) {
+        printf("cannot load cty_tx_ms2_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms2_3.wav",
+            cty_tx_ms2_3_rate, &cty_tx_ms2_3, &cty_tx_ms2_3_n) != 0) {
+        printf("cannot load cty_tx_ms2_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms2_4.wav",
+            cty_tx_ms2_4_rate, &cty_tx_ms2_4, &cty_tx_ms2_4_n) != 0) {
+        printf("cannot load cty_tx_ms2_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms3_1.wav",
+            cty_tx_ms3_1_rate, &cty_tx_ms3_1, &cty_tx_ms3_1_n) != 0) {
+        printf("cannot load cty_tx_ms3_1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms3_2.wav",
+            cty_tx_ms3_2_rate, &cty_tx_ms3_2, &cty_tx_ms3_2_n) != 0) {
+        printf("cannot load cty_tx_ms3_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms3_3.wav",
+            cty_tx_ms3_3_rate, &cty_tx_ms3_3, &cty_tx_ms3_3_n) != 0) {
+        printf("cannot load cty_tx_ms3_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms3_4.wav",
+            cty_tx_ms3_4_rate, &cty_tx_ms3_4, &cty_tx_ms3_4_n) != 0) {
+        printf("cannot load cty_tx_ms3_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms4_3.wav",
+            cty_tx_ms4_3_rate, &cty_tx_ms4_3, &cty_tx_ms4_3_n) != 0) {
+        printf("cannot load cty_tx_ms4_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms4_4.wav",
+            cty_tx_ms4_4_rate, &cty_tx_ms4_4, &cty_tx_ms4_4_n) != 0) {
+        printf("cannot load cty_tx_ms4_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms5_2.wav",
+            cty_tx_ms5_2_rate, &cty_tx_ms5_2, &cty_tx_ms5_2_n) != 0) {
+        printf("cannot load cty_tx_ms5_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms5_3.wav",
+            cty_tx_ms5_3_rate, &cty_tx_ms5_3, &cty_tx_ms5_3_n) != 0) {
+        printf("cannot load cty_tx_ms5_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cty_tx_ms5_4.wav",
+            cty_tx_ms5_4_rate, &cty_tx_ms5_4, &cty_tx_ms5_4_n) != 0) {
+        printf("cannot load cty_tx_ms5_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     init_cases();
     test_config();
     test_tx_api();

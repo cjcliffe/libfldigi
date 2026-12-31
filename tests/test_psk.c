@@ -8,17 +8,31 @@
 
 #include <fldigi/psk.h>
 
-#include "vectors/psk_tx_def.inc"
-#include "vectors/psk_tx_qpsk.inc"
-#include "vectors/psk_tx_r.inc"
-#include "vectors/psk_tx_8f.inc"
-#include "vectors/psk_tx_rev.inc"
-#include "vectors/psk_tx_idle.inc"
-#include "vectors/psk_tx_ridle.inc"
-#include "vectors/psk_tx_mc.inc"
-#include "vectors/psk_tx_ofdm.inc"
-#include "vectors/psk_tx_ofdm5f.inc"
+#include "vectors/psk_meta.inc"
+#include "wav.h"
 #include "vectors/psk_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *psk_tx_def;
+static int psk_tx_def_n;
+static int16_t *psk_tx_qpsk;
+static int psk_tx_qpsk_n;
+static int16_t *psk_tx_r;
+static int psk_tx_r_n;
+static int16_t *psk_tx_8f;
+static int psk_tx_8f_n;
+static int16_t *psk_tx_rev;
+static int psk_tx_rev_n;
+static int16_t *psk_tx_idle;
+static int psk_tx_idle_n;
+static int16_t *psk_tx_ridle;
+static int psk_tx_ridle_n;
+static int16_t *psk_tx_mc;
+static int psk_tx_mc_n;
+static int16_t *psk_tx_ofdm;
+static int psk_tx_ofdm_n;
+static int16_t *psk_tx_ofdm5f;
+static int psk_tx_ofdm5f_n;
 
 static int fails = 0;
 
@@ -732,8 +746,76 @@ static void test_reset_apply(void)
     fldi_psk_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_def.wav",
+            psk_tx_def_rate, &psk_tx_def, &psk_tx_def_n) != 0) {
+        printf("cannot load psk_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_qpsk.wav",
+            psk_tx_qpsk_rate, &psk_tx_qpsk, &psk_tx_qpsk_n) != 0) {
+        printf("cannot load psk_tx_qpsk.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_r.wav",
+            psk_tx_r_rate, &psk_tx_r, &psk_tx_r_n) != 0) {
+        printf("cannot load psk_tx_r.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_8f.wav",
+            psk_tx_8f_rate, &psk_tx_8f, &psk_tx_8f_n) != 0) {
+        printf("cannot load psk_tx_8f.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_rev.wav",
+            psk_tx_rev_rate, &psk_tx_rev, &psk_tx_rev_n) != 0) {
+        printf("cannot load psk_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_idle.wav",
+            psk_tx_idle_rate, &psk_tx_idle, &psk_tx_idle_n) != 0) {
+        printf("cannot load psk_tx_idle.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_ridle.wav",
+            psk_tx_ridle_rate, &psk_tx_ridle, &psk_tx_ridle_n) != 0) {
+        printf("cannot load psk_tx_ridle.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_mc.wav",
+            psk_tx_mc_rate, &psk_tx_mc, &psk_tx_mc_n) != 0) {
+        printf("cannot load psk_tx_mc.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_ofdm.wav",
+            psk_tx_ofdm_rate, &psk_tx_ofdm, &psk_tx_ofdm_n) != 0) {
+        printf("cannot load psk_tx_ofdm.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "psk_tx_ofdm5f.wav",
+            psk_tx_ofdm5f_rate, &psk_tx_ofdm5f, &psk_tx_ofdm5f_n) != 0) {
+        printf("cannot load psk_tx_ofdm5f.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_defaults_rates();
     test_errors();
     test_tx();

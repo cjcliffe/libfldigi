@@ -10,9 +10,11 @@ forces a difference, the test vectors pin the accepted behavior.
 - `src/<mode>.c` — implementation; no platform headers
 - `tests/test_<mode>.c` — registered with CTest, following
   `tests/README.md`
-- `tests/<mode>_vectors.inc` — trimmed reference vectors committed
-  beside the test; the full batteries regenerate them in
-  temporary directories
+- `tests/vectors/` — trimmed reference vectors committed beside
+  the test; the full batteries regenerate them in temporary
+  directories. Transmit audio ships as standard `.wav` files with a
+  `<mode>_meta.inc` carrying sample rates and unpadded lengths; small
+  transcript tables stay as `.inc` sources
 - Upstream credit in every ported file: the FLDigi authors, the source
   file, and the release it was ported from
 - A section in the README status naming the modules and what
@@ -23,10 +25,11 @@ forces a difference, the test vectors pin the accepted behavior.
 Each case renders procedurally: the upstream C++ modem
 renders transmit audio in a temporary harness with its
 application globals stubbed, and the suite feeds the
-same bytes through the port. Trimmed vectors ship as
-committed `.inc` files beside the tests; the oracle
-itself never enters the repository. Cross checks run
-both directions: upstream audio through the port
+same bytes through the port. Trimmed transmit audio ships as
+committed `.wav` files the tests load at runtime through
+`wav_load_s16`, keeping the vectors reusable outside the
+suite; the oracle itself never enters the repository. Cross
+checks run both directions: upstream audio through the port
 receiver, and port audio through the upstream
 receiver. The shared test helper (`tests/wav.c`)
 reads reference audio, and `tools/wavinfo`

@@ -7,21 +7,40 @@
 
 #include <fldigi/thor.h>
 
-#include "vectors/thor_tx_def.inc"
-#include "vectors/thor_tx_alt.inc"
-#include "vectors/thor_tx_rev.inc"
-#include "vectors/thor_tx_idle.inc"
-#include "vectors/thor_tx_ms0.inc"
-#include "vectors/thor_tx_ms4.inc"
-#include "vectors/thor_tx_ms5.inc"
-#include "vectors/thor_tx_ms8.inc"
-#include "vectors/thor_tx_ms11.inc"
-#include "vectors/thor_tx_ms16.inc"
-#include "vectors/thor_tx_ms22.inc"
-#include "vectors/thor_tx_ms25.inc"
-#include "vectors/thor_tx_ms51.inc"
-#include "vectors/thor_tx_ms52.inc"
-#include "vectors/thor_tx_ms100.inc"
+#include "vectors/thor_meta.inc"
+#include "wav.h"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *thor_tx_def;
+static int thor_tx_def_n;
+static int16_t *thor_tx_alt;
+static int thor_tx_alt_n;
+static int16_t *thor_tx_rev;
+static int thor_tx_rev_n;
+static int16_t *thor_tx_idle;
+static int thor_tx_idle_n;
+static int16_t *thor_tx_ms0;
+static int thor_tx_ms0_n;
+static int16_t *thor_tx_ms4;
+static int thor_tx_ms4_n;
+static int16_t *thor_tx_ms5;
+static int thor_tx_ms5_n;
+static int16_t *thor_tx_ms8;
+static int thor_tx_ms8_n;
+static int16_t *thor_tx_ms11;
+static int thor_tx_ms11_n;
+static int16_t *thor_tx_ms16;
+static int thor_tx_ms16_n;
+static int16_t *thor_tx_ms22;
+static int thor_tx_ms22_n;
+static int16_t *thor_tx_ms25;
+static int thor_tx_ms25_n;
+static int16_t *thor_tx_ms51;
+static int thor_tx_ms51_n;
+static int16_t *thor_tx_ms52;
+static int thor_tx_ms52_n;
+static int16_t *thor_tx_ms100;
+static int thor_tx_ms100_n;
 
 static int fails = 0;
 
@@ -657,8 +676,106 @@ static void test_errors(void)
     fldi_thor_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_def.wav",
+            thor_tx_def_rate, &thor_tx_def, &thor_tx_def_n) != 0) {
+        printf("cannot load thor_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_alt.wav",
+            thor_tx_alt_rate, &thor_tx_alt, &thor_tx_alt_n) != 0) {
+        printf("cannot load thor_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_rev.wav",
+            thor_tx_rev_rate, &thor_tx_rev, &thor_tx_rev_n) != 0) {
+        printf("cannot load thor_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_idle.wav",
+            thor_tx_idle_rate, &thor_tx_idle, &thor_tx_idle_n) != 0) {
+        printf("cannot load thor_tx_idle.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms0.wav",
+            thor_tx_ms0_rate, &thor_tx_ms0, &thor_tx_ms0_n) != 0) {
+        printf("cannot load thor_tx_ms0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms4.wav",
+            thor_tx_ms4_rate, &thor_tx_ms4, &thor_tx_ms4_n) != 0) {
+        printf("cannot load thor_tx_ms4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms5.wav",
+            thor_tx_ms5_rate, &thor_tx_ms5, &thor_tx_ms5_n) != 0) {
+        printf("cannot load thor_tx_ms5.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms8.wav",
+            thor_tx_ms8_rate, &thor_tx_ms8, &thor_tx_ms8_n) != 0) {
+        printf("cannot load thor_tx_ms8.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms11.wav",
+            thor_tx_ms11_rate, &thor_tx_ms11, &thor_tx_ms11_n) != 0) {
+        printf("cannot load thor_tx_ms11.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms16.wav",
+            thor_tx_ms16_rate, &thor_tx_ms16, &thor_tx_ms16_n) != 0) {
+        printf("cannot load thor_tx_ms16.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms22.wav",
+            thor_tx_ms22_rate, &thor_tx_ms22, &thor_tx_ms22_n) != 0) {
+        printf("cannot load thor_tx_ms22.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms25.wav",
+            thor_tx_ms25_rate, &thor_tx_ms25, &thor_tx_ms25_n) != 0) {
+        printf("cannot load thor_tx_ms25.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms51.wav",
+            thor_tx_ms51_rate, &thor_tx_ms51, &thor_tx_ms51_n) != 0) {
+        printf("cannot load thor_tx_ms51.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms52.wav",
+            thor_tx_ms52_rate, &thor_tx_ms52, &thor_tx_ms52_n) != 0) {
+        printf("cannot load thor_tx_ms52.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "thor_tx_ms100.wav",
+            thor_tx_ms100_rate, &thor_tx_ms100, &thor_tx_ms100_n) != 0) {
+        printf("cannot load thor_tx_ms100.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_config();
     test_tx();
     test_tx_multi();

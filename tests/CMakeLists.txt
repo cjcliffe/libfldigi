@@ -12,6 +12,11 @@ foreach(name IN ITEMS version complex fft window resample wav fftfilt rtty cw do
     target_compile_options(test_${name} PRIVATE ${FLDIGI_STRICT_FLAGS})
     add_test(NAME ${name} COMMAND test_${name})
 endforeach()
+foreach(name IN ITEMS rtty cw dominoex mfsk olivia contestia thor psk throb ifkp fsq dtmf feld navtex mt63)
+    target_link_libraries(test_${name} PRIVATE wavutil)
+    target_compile_definitions(test_${name} PRIVATE
+        FLDIGI_VECTORS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/vectors")
+endforeach()
 target_link_libraries(test_wav PRIVATE wavutil)
 if(MSVC)
     target_compile_definitions(test_wav PRIVATE _CRT_SECURE_NO_WARNINGS)

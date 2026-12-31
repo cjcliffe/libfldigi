@@ -7,15 +7,27 @@
 #include <math.h>
 #include <fldigi/dtmf.h>
 
-#include "vectors/dtmf_tx_def.inc"
-#include "vectors/dtmf_tx_mix.inc"
-#include "vectors/dtmf_tx_gap.inc"
-#include "vectors/dtmf_tx_inv.inc"
-#include "vectors/dtmf_tx_dur.inc"
-#include "vectors/dtmf_tx_dur4.inc"
-#include "vectors/dtmf_tx_r11.inc"
-#include "vectors/dtmf_tx_two.inc"
+#include "vectors/dtmf_meta.inc"
+#include "wav.h"
 #include "vectors/dtmf_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *dtmf_tx_def;
+static int dtmf_tx_def_n;
+static int16_t *dtmf_tx_mix;
+static int dtmf_tx_mix_n;
+static int16_t *dtmf_tx_gap;
+static int dtmf_tx_gap_n;
+static int16_t *dtmf_tx_inv;
+static int dtmf_tx_inv_n;
+static int16_t *dtmf_tx_dur;
+static int dtmf_tx_dur_n;
+static int16_t *dtmf_tx_dur4;
+static int dtmf_tx_dur4_n;
+static int16_t *dtmf_tx_r11;
+static int dtmf_tx_r11_n;
+static int16_t *dtmf_tx_two;
+static int dtmf_tx_two_n;
 
 static int fails = 0;
 
@@ -141,8 +153,64 @@ static void check_rx(const char *tag, fldi_dtmf_config_t *cfg,
     fldi_dtmf_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_def.wav",
+            dtmf_tx_def_rate, &dtmf_tx_def, &dtmf_tx_def_n) != 0) {
+        printf("cannot load dtmf_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_mix.wav",
+            dtmf_tx_mix_rate, &dtmf_tx_mix, &dtmf_tx_mix_n) != 0) {
+        printf("cannot load dtmf_tx_mix.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_gap.wav",
+            dtmf_tx_gap_rate, &dtmf_tx_gap, &dtmf_tx_gap_n) != 0) {
+        printf("cannot load dtmf_tx_gap.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_inv.wav",
+            dtmf_tx_inv_rate, &dtmf_tx_inv, &dtmf_tx_inv_n) != 0) {
+        printf("cannot load dtmf_tx_inv.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_dur.wav",
+            dtmf_tx_dur_rate, &dtmf_tx_dur, &dtmf_tx_dur_n) != 0) {
+        printf("cannot load dtmf_tx_dur.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_dur4.wav",
+            dtmf_tx_dur4_rate, &dtmf_tx_dur4, &dtmf_tx_dur4_n) != 0) {
+        printf("cannot load dtmf_tx_dur4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_r11.wav",
+            dtmf_tx_r11_rate, &dtmf_tx_r11, &dtmf_tx_r11_n) != 0) {
+        printf("cannot load dtmf_tx_r11.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dtmf_tx_two.wav",
+            dtmf_tx_two_rate, &dtmf_tx_two, &dtmf_tx_two_n) != 0) {
+        printf("cannot load dtmf_tx_two.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     fldi_dtmf_config_t cfg, rxcfg, bad;
     fldi_dtmf_t *m;
 

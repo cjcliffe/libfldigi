@@ -7,15 +7,27 @@
 #include <math.h>
 #include <fldigi/mt63.h>
 
-#include "vectors/mt63_tx_500s.inc"
-#include "vectors/mt63_tx_500l.inc"
-#include "vectors/mt63_tx_1000s.inc"
-#include "vectors/mt63_tx_1000l.inc"
-#include "vectors/mt63_tx_2000s.inc"
-#include "vectors/mt63_tx_2000l.inc"
-#include "vectors/mt63_tx_8bit.inc"
-#include "vectors/mt63_tx_empty.inc"
+#include "vectors/mt63_meta.inc"
+#include "wav.h"
 #include "vectors/mt63_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *mt63_tx_500s;
+static int mt63_tx_500s_n;
+static int16_t *mt63_tx_500l;
+static int mt63_tx_500l_n;
+static int16_t *mt63_tx_1000s;
+static int mt63_tx_1000s_n;
+static int16_t *mt63_tx_1000l;
+static int mt63_tx_1000l_n;
+static int16_t *mt63_tx_2000s;
+static int mt63_tx_2000s_n;
+static int16_t *mt63_tx_2000l;
+static int mt63_tx_2000l_n;
+static int16_t *mt63_tx_8bit;
+static int mt63_tx_8bit_n;
+static int16_t *mt63_tx_empty;
+static int mt63_tx_empty_n;
 
 static const unsigned char mt_msg[] =
     "MT63 QUICK BROWN FOX 123\nSECOND LINE 456? YES!\nEND 7890.";
@@ -147,8 +159,64 @@ static void check_rx(const char *tag, fldi_mt63_config_t *cfg,
     fldi_mt63_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_500s.wav",
+            mt63_tx_500s_rate, &mt63_tx_500s, &mt63_tx_500s_n) != 0) {
+        printf("cannot load mt63_tx_500s.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_500l.wav",
+            mt63_tx_500l_rate, &mt63_tx_500l, &mt63_tx_500l_n) != 0) {
+        printf("cannot load mt63_tx_500l.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_1000s.wav",
+            mt63_tx_1000s_rate, &mt63_tx_1000s, &mt63_tx_1000s_n) != 0) {
+        printf("cannot load mt63_tx_1000s.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_1000l.wav",
+            mt63_tx_1000l_rate, &mt63_tx_1000l, &mt63_tx_1000l_n) != 0) {
+        printf("cannot load mt63_tx_1000l.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_2000s.wav",
+            mt63_tx_2000s_rate, &mt63_tx_2000s, &mt63_tx_2000s_n) != 0) {
+        printf("cannot load mt63_tx_2000s.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_2000l.wav",
+            mt63_tx_2000l_rate, &mt63_tx_2000l, &mt63_tx_2000l_n) != 0) {
+        printf("cannot load mt63_tx_2000l.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_8bit.wav",
+            mt63_tx_8bit_rate, &mt63_tx_8bit, &mt63_tx_8bit_n) != 0) {
+        printf("cannot load mt63_tx_8bit.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mt63_tx_empty.wav",
+            mt63_tx_empty_rate, &mt63_tx_empty, &mt63_tx_empty_n) != 0) {
+        printf("cannot load mt63_tx_empty.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     fldi_mt63_config_t cfg, bad;
     fldi_mt63_t *m;
 

@@ -7,18 +7,33 @@
 #include <math.h>
 #include <fldigi/feld.h>
 
-#include "vectors/feld_tx_fh.inc"
-#include "vectors/feld_tx_sh.inc"
-#include "vectors/feld_tx_x5.inc"
-#include "vectors/feld_tx_x9.inc"
-#include "vectors/feld_tx_f245.inc"
-#include "vectors/feld_tx_f105.inc"
-#include "vectors/feld_tx_h80.inc"
-#include "vectors/feld_tx_idle.inc"
-#include "vectors/feld_tx_font.inc"
-#include "vectors/feld_tx_xw.inc"
-#include "vectors/feld_tx_rev.inc"
+#include "vectors/feld_meta.inc"
+#include "wav.h"
 #include "vectors/feld_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *feld_tx_fh;
+static int feld_tx_fh_n;
+static int16_t *feld_tx_sh;
+static int feld_tx_sh_n;
+static int16_t *feld_tx_x5;
+static int feld_tx_x5_n;
+static int16_t *feld_tx_x9;
+static int feld_tx_x9_n;
+static int16_t *feld_tx_f245;
+static int feld_tx_f245_n;
+static int16_t *feld_tx_f105;
+static int feld_tx_f105_n;
+static int16_t *feld_tx_h80;
+static int feld_tx_h80_n;
+static int16_t *feld_tx_idle;
+static int feld_tx_idle_n;
+static int16_t *feld_tx_font;
+static int feld_tx_font_n;
+static int16_t *feld_tx_xw;
+static int feld_tx_xw_n;
+static int16_t *feld_tx_rev;
+static int feld_tx_rev_n;
 
 static int fails = 0;
 
@@ -157,8 +172,82 @@ static void check_rx(const char *tag, fldi_feld_config_t *cfg,
     fldi_feld_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_fh.wav",
+            feld_tx_fh_rate, &feld_tx_fh, &feld_tx_fh_n) != 0) {
+        printf("cannot load feld_tx_fh.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_sh.wav",
+            feld_tx_sh_rate, &feld_tx_sh, &feld_tx_sh_n) != 0) {
+        printf("cannot load feld_tx_sh.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_x5.wav",
+            feld_tx_x5_rate, &feld_tx_x5, &feld_tx_x5_n) != 0) {
+        printf("cannot load feld_tx_x5.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_x9.wav",
+            feld_tx_x9_rate, &feld_tx_x9, &feld_tx_x9_n) != 0) {
+        printf("cannot load feld_tx_x9.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_f245.wav",
+            feld_tx_f245_rate, &feld_tx_f245, &feld_tx_f245_n) != 0) {
+        printf("cannot load feld_tx_f245.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_f105.wav",
+            feld_tx_f105_rate, &feld_tx_f105, &feld_tx_f105_n) != 0) {
+        printf("cannot load feld_tx_f105.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_h80.wav",
+            feld_tx_h80_rate, &feld_tx_h80, &feld_tx_h80_n) != 0) {
+        printf("cannot load feld_tx_h80.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_idle.wav",
+            feld_tx_idle_rate, &feld_tx_idle, &feld_tx_idle_n) != 0) {
+        printf("cannot load feld_tx_idle.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_font.wav",
+            feld_tx_font_rate, &feld_tx_font, &feld_tx_font_n) != 0) {
+        printf("cannot load feld_tx_font.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_xw.wav",
+            feld_tx_xw_rate, &feld_tx_xw, &feld_tx_xw_n) != 0) {
+        printf("cannot load feld_tx_xw.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "feld_tx_rev.wav",
+            feld_tx_rev_rate, &feld_tx_rev, &feld_tx_rev_n) != 0) {
+        printf("cannot load feld_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     fldi_feld_config_t cfg, rxcfg, bad;
     fldi_feld_t *m;
 

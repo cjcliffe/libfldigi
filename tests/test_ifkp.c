@@ -7,15 +7,27 @@
 #include <math.h>
 #include <fldigi/ifkp.h>
 
-#include "vectors/ifkp_tx_def.inc"
-#include "vectors/ifkp_tx_b0.inc"
-#include "vectors/ifkp_tx_b2.inc"
-#include "vectors/ifkp_tx_mix.inc"
-#include "vectors/ifkp_tx_idle.inc"
-#include "vectors/ifkp_tx_m0.inc"
-#include "vectors/ifkp_tx_m1.inc"
-#include "vectors/ifkp_tx_m2.inc"
+#include "vectors/ifkp_meta.inc"
+#include "wav.h"
 #include "vectors/ifkp_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *ifkp_tx_def;
+static int ifkp_tx_def_n;
+static int16_t *ifkp_tx_b0;
+static int ifkp_tx_b0_n;
+static int16_t *ifkp_tx_b2;
+static int ifkp_tx_b2_n;
+static int16_t *ifkp_tx_mix;
+static int ifkp_tx_mix_n;
+static int16_t *ifkp_tx_idle;
+static int ifkp_tx_idle_n;
+static int16_t *ifkp_tx_m0;
+static int ifkp_tx_m0_n;
+static int16_t *ifkp_tx_m1;
+static int ifkp_tx_m1_n;
+static int16_t *ifkp_tx_m2;
+static int ifkp_tx_m2_n;
 
 static int fails = 0;
 
@@ -420,8 +432,64 @@ static void test_reset_apply(void)
     fldi_ifkp_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_def.wav",
+            ifkp_tx_def_rate, &ifkp_tx_def, &ifkp_tx_def_n) != 0) {
+        printf("cannot load ifkp_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_b0.wav",
+            ifkp_tx_b0_rate, &ifkp_tx_b0, &ifkp_tx_b0_n) != 0) {
+        printf("cannot load ifkp_tx_b0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_b2.wav",
+            ifkp_tx_b2_rate, &ifkp_tx_b2, &ifkp_tx_b2_n) != 0) {
+        printf("cannot load ifkp_tx_b2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_mix.wav",
+            ifkp_tx_mix_rate, &ifkp_tx_mix, &ifkp_tx_mix_n) != 0) {
+        printf("cannot load ifkp_tx_mix.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_idle.wav",
+            ifkp_tx_idle_rate, &ifkp_tx_idle, &ifkp_tx_idle_n) != 0) {
+        printf("cannot load ifkp_tx_idle.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_m0.wav",
+            ifkp_tx_m0_rate, &ifkp_tx_m0, &ifkp_tx_m0_n) != 0) {
+        printf("cannot load ifkp_tx_m0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_m1.wav",
+            ifkp_tx_m1_rate, &ifkp_tx_m1, &ifkp_tx_m1_n) != 0) {
+        printf("cannot load ifkp_tx_m1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "ifkp_tx_m2.wav",
+            ifkp_tx_m2_rate, &ifkp_tx_m2, &ifkp_tx_m2_n) != 0) {
+        printf("cannot load ifkp_tx_m2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_defaults_rates();
     test_errors();
     test_tx();

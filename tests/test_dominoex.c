@@ -6,17 +6,32 @@
 
 #include <fldigi/dominoex.h>
 
-#include "vectors/dom_tx_def.inc"
-#include "vectors/dom_tx_alt.inc"
-#include "vectors/dom_tx_ms4.inc"
-#include "vectors/dom_tx_ms5.inc"
-#include "vectors/dom_tx_ms8.inc"
-#include "vectors/dom_tx_ms11.inc"
-#include "vectors/dom_tx_ms16.inc"
-#include "vectors/dom_tx_ms22.inc"
-#include "vectors/dom_tx_ms44.inc"
-#include "vectors/dom_tx_ms88.inc"
-#include "vectors/dom_tx_ms0.inc"
+#include "vectors/dominoex_meta.inc"
+#include "wav.h"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *dom_tx_def;
+static int dom_tx_def_n;
+static int16_t *dom_tx_alt;
+static int dom_tx_alt_n;
+static int16_t *dom_tx_ms4;
+static int dom_tx_ms4_n;
+static int16_t *dom_tx_ms5;
+static int dom_tx_ms5_n;
+static int16_t *dom_tx_ms8;
+static int dom_tx_ms8_n;
+static int16_t *dom_tx_ms11;
+static int dom_tx_ms11_n;
+static int16_t *dom_tx_ms16;
+static int dom_tx_ms16_n;
+static int16_t *dom_tx_ms22;
+static int dom_tx_ms22_n;
+static int16_t *dom_tx_ms44;
+static int dom_tx_ms44_n;
+static int16_t *dom_tx_ms88;
+static int dom_tx_ms88_n;
+static int16_t *dom_tx_ms0;
+static int dom_tx_ms0_n;
 
 #define TEST_TOL 1e-4f
 
@@ -679,8 +694,82 @@ static void test_loopback(void)
         sec11, 7);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_def.wav",
+            dom_tx_def_rate, &dom_tx_def, &dom_tx_def_n) != 0) {
+        printf("cannot load dom_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_alt.wav",
+            dom_tx_alt_rate, &dom_tx_alt, &dom_tx_alt_n) != 0) {
+        printf("cannot load dom_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms4.wav",
+            dom_tx_ms4_rate, &dom_tx_ms4, &dom_tx_ms4_n) != 0) {
+        printf("cannot load dom_tx_ms4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms5.wav",
+            dom_tx_ms5_rate, &dom_tx_ms5, &dom_tx_ms5_n) != 0) {
+        printf("cannot load dom_tx_ms5.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms8.wav",
+            dom_tx_ms8_rate, &dom_tx_ms8, &dom_tx_ms8_n) != 0) {
+        printf("cannot load dom_tx_ms8.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms11.wav",
+            dom_tx_ms11_rate, &dom_tx_ms11, &dom_tx_ms11_n) != 0) {
+        printf("cannot load dom_tx_ms11.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms16.wav",
+            dom_tx_ms16_rate, &dom_tx_ms16, &dom_tx_ms16_n) != 0) {
+        printf("cannot load dom_tx_ms16.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms22.wav",
+            dom_tx_ms22_rate, &dom_tx_ms22, &dom_tx_ms22_n) != 0) {
+        printf("cannot load dom_tx_ms22.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms44.wav",
+            dom_tx_ms44_rate, &dom_tx_ms44, &dom_tx_ms44_n) != 0) {
+        printf("cannot load dom_tx_ms44.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms88.wav",
+            dom_tx_ms88_rate, &dom_tx_ms88, &dom_tx_ms88_n) != 0) {
+        printf("cannot load dom_tx_ms88.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "dom_tx_ms0.wav",
+            dom_tx_ms0_rate, &dom_tx_ms0, &dom_tx_ms0_n) != 0) {
+        printf("cannot load dom_tx_ms0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_config();
     test_tx();
     test_tx_multi();

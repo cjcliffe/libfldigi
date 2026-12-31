@@ -7,17 +7,31 @@
 #include <math.h>
 #include <fldigi/throb.h>
 
-#include "vectors/throb_tx_def.inc"
-#include "vectors/throb_tx_x.inc"
-#include "vectors/throb_tx_rev.inc"
-#include "vectors/throb_tx_idle.inc"
-#include "vectors/throb_tx_t1.inc"
-#include "vectors/throb_tx_t2.inc"
-#include "vectors/throb_tx_t4.inc"
-#include "vectors/throb_tx_x1.inc"
-#include "vectors/throb_tx_x2.inc"
-#include "vectors/throb_tx_x4.inc"
+#include "vectors/throb_meta.inc"
+#include "wav.h"
 #include "vectors/throb_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *throb_tx_def;
+static int throb_tx_def_n;
+static int16_t *throb_tx_x;
+static int throb_tx_x_n;
+static int16_t *throb_tx_rev;
+static int throb_tx_rev_n;
+static int16_t *throb_tx_idle;
+static int throb_tx_idle_n;
+static int16_t *throb_tx_t1;
+static int throb_tx_t1_n;
+static int16_t *throb_tx_t2;
+static int throb_tx_t2_n;
+static int16_t *throb_tx_t4;
+static int throb_tx_t4_n;
+static int16_t *throb_tx_x1;
+static int throb_tx_x1_n;
+static int16_t *throb_tx_x2;
+static int throb_tx_x2_n;
+static int16_t *throb_tx_x4;
+static int throb_tx_x4_n;
 
 static int fails = 0;
 
@@ -568,8 +582,76 @@ static void test_reset_apply(void)
     fldi_throb_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_def.wav",
+            throb_tx_def_rate, &throb_tx_def, &throb_tx_def_n) != 0) {
+        printf("cannot load throb_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_x.wav",
+            throb_tx_x_rate, &throb_tx_x, &throb_tx_x_n) != 0) {
+        printf("cannot load throb_tx_x.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_rev.wav",
+            throb_tx_rev_rate, &throb_tx_rev, &throb_tx_rev_n) != 0) {
+        printf("cannot load throb_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_idle.wav",
+            throb_tx_idle_rate, &throb_tx_idle, &throb_tx_idle_n) != 0) {
+        printf("cannot load throb_tx_idle.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_t1.wav",
+            throb_tx_t1_rate, &throb_tx_t1, &throb_tx_t1_n) != 0) {
+        printf("cannot load throb_tx_t1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_t2.wav",
+            throb_tx_t2_rate, &throb_tx_t2, &throb_tx_t2_n) != 0) {
+        printf("cannot load throb_tx_t2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_t4.wav",
+            throb_tx_t4_rate, &throb_tx_t4, &throb_tx_t4_n) != 0) {
+        printf("cannot load throb_tx_t4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_x1.wav",
+            throb_tx_x1_rate, &throb_tx_x1, &throb_tx_x1_n) != 0) {
+        printf("cannot load throb_tx_x1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_x2.wav",
+            throb_tx_x2_rate, &throb_tx_x2, &throb_tx_x2_n) != 0) {
+        printf("cannot load throb_tx_x2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "throb_tx_x4.wav",
+            throb_tx_x4_rate, &throb_tx_x4, &throb_tx_x4_n) != 0) {
+        printf("cannot load throb_tx_x4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_defaults_rates();
     test_errors();
     test_tx();

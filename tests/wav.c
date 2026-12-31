@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -87,14 +88,140 @@ static void wav_put32(unsigned char *p, unsigned v)
     p[3] = (unsigned char)((v >> 24) & 0xFFu);
 }
 
-int wav_read_mono(const char *path, float **samples, wav_info_t *info)
+typedef struct {
+    unsigned audio_fmt;
+    unsigned channels;
+    unsigned rate;
+    unsigned bits;
+    size_t data_off;
+    size_t data_len;
+} wav_fmt_t;
+
+static int wav_load_file(const char *path, unsigned char **raw,
+    size_t *size, const char **err)
 {
     FILE *f = NULL;
-    unsigned char *raw = NULL;
-    long size = 0;
+    long len = 0;
+    unsigned char *buf = NULL;
+
+    f = fopen(path, "rb");
+    if (f == NULL) {
+        *err = "cannot open file";
+        return -1;
+    }
+    if (fseek(f, 0, SEEK_END) != 0 || (len = ftell(f)) < 0 ||
+        fseek(f, 0, SEEK_SET) != 0) {
+        *err = "cannot size file";
+        fclose(f);
+        return -1;
+    }
+    buf = (unsigned char *)malloc(len > 0 ? (size_t)len : 1);
+    if (buf == NULL) {
+        *err = "out of memory";
+        fclose(f);
+        return -1;
+    }
+    if (len > 0 && fread(buf, 1, (size_t)len, f) != (size_t)len) {
+        *err = "cannot read file";
+        free(buf);
+        fclose(f);
+        return -1;
+    }
+    fclose(f);
+    *raw = buf;
+    *size = (size_t)len;
+    return 0;
+}
+
+static int wav_scan(const unsigned char *raw, size_t size,
+    wav_fmt_t *fmt, const char **err)
+{
     wav_cur_t c;
     char tag[4];
     int have_fmt = 0, have_data = 0;
+
+    c.p = raw;
+    c.n = size;
+    c.pos = 0;
+    c.ok = 1;
+    fmt->audio_fmt = 0;
+    fmt->channels = 0;
+    fmt->rate = 0;
+    fmt->bits = 0;
+    fmt->data_off = 0;
+    fmt->data_len = 0;
+    if (!wav_rd_tag(&c, tag) || !wav_tag_is(tag, "RIFF")) {
+        *err = "not a RIFF file";
+        return -1;
+    }
+    wav_rd32(&c);
+    if (!wav_rd_tag(&c, tag) || !wav_tag_is(tag, "WAVE")) {
+        *err = "not a WAVE file";
+        return -1;
+    }
+    while (c.ok && c.pos + 8 <= c.n) {
+        unsigned chunk_len;
+        size_t next;
+
+        wav_rd_tag(&c, tag);
+        chunk_len = wav_rd32(&c);
+        next = c.pos + chunk_len;
+        if (!c.ok || next > c.n || next < c.pos) {
+            *err = "chunk overruns file";
+            return -1;
+        }
+        if (wav_tag_is(tag, "fmt ")) {
+            if (chunk_len < 16) {
+                *err = "truncated fmt chunk";
+                return -1;
+            }
+            fmt->audio_fmt = wav_rd16(&c);
+            fmt->channels = wav_rd16(&c);
+            fmt->rate = wav_rd32(&c);
+            wav_rd32(&c);
+            wav_rd16(&c);
+            fmt->bits = wav_rd16(&c);
+            if (fmt->audio_fmt == WAV_FORMAT_EXTENSIBLE) {
+                /* Extension: byte count, valid bits, channel mask,
+                 * then a GUID whose first field is the real tag. */
+                if (chunk_len < 40) {
+                    *err = "truncated extensible fmt chunk";
+                    return -1;
+                }
+                c.pos += 2 + 2 + 4;
+                fmt->audio_fmt = wav_rd16(&c);
+            }
+            have_fmt = 1;
+        } else if (wav_tag_is(tag, "data") && !have_data) {
+            fmt->data_off = c.pos;
+            fmt->data_len = chunk_len;
+            have_data = 1;
+        }
+        c.pos = next;
+        /* Chunks are word-aligned; skip the pad byte after odd sizes. */
+        if ((chunk_len & 1) != 0 && c.pos < c.n)
+            c.pos++;
+    }
+    if (!c.ok) {
+        *err = "truncated file";
+        return -1;
+    }
+    if (!have_fmt) {
+        *err = "missing fmt chunk";
+        return -1;
+    }
+    if (!have_data) {
+        *err = "missing data chunk";
+        return -1;
+    }
+    return 0;
+}
+
+int wav_read_mono(const char *path, float **samples, wav_info_t *info)
+{
+    unsigned char *raw = NULL;
+    size_t size = 0;
+    wav_fmt_t fmt;
     unsigned audio_fmt = 0, channels = 0, rate = 0, bits = 0;
     size_t data_off = 0, data_len = 0;
     size_t block, frames, i, ch;
@@ -107,96 +234,16 @@ int wav_read_mono(const char *path, float **samples, wav_info_t *info)
         goto done;
     }
     *samples = NULL;
-    f = fopen(path, "rb");
-    if (f == NULL) {
-        err = "cannot open file";
+    if (wav_load_file(path, &raw, &size, &err) != 0)
         goto done;
-    }
-    if (fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) < 0 ||
-        fseek(f, 0, SEEK_SET) != 0) {
-        err = "cannot size file";
+    if (wav_scan(raw, size, &fmt, &err) != 0)
         goto done;
-    }
-    raw = (unsigned char *)malloc(size > 0 ? (size_t)size : 1);
-    if (raw == NULL) {
-        err = "out of memory";
-        goto done;
-    }
-    if (size > 0 && fread(raw, 1, (size_t)size, f) != (size_t)size) {
-        err = "cannot read file";
-        goto done;
-    }
-    fclose(f);
-    f = NULL;
-
-    c.p = raw;
-    c.n = (size_t)size;
-    c.pos = 0;
-    c.ok = 1;
-    if (!wav_rd_tag(&c, tag) || !wav_tag_is(tag, "RIFF")) {
-        err = "not a RIFF file";
-        goto done;
-    }
-    wav_rd32(&c);
-    if (!wav_rd_tag(&c, tag) || !wav_tag_is(tag, "WAVE")) {
-        err = "not a WAVE file";
-        goto done;
-    }
-    while (c.ok && c.pos + 8 <= c.n) {
-        unsigned chunk_len;
-        size_t next;
-
-        wav_rd_tag(&c, tag);
-        chunk_len = wav_rd32(&c);
-        next = c.pos + chunk_len;
-        if (!c.ok || next > c.n || next < c.pos) {
-            err = "chunk overruns file";
-            goto done;
-        }
-        if (wav_tag_is(tag, "fmt ")) {
-            if (chunk_len < 16) {
-                err = "truncated fmt chunk";
-                goto done;
-            }
-            audio_fmt = wav_rd16(&c);
-            channels = wav_rd16(&c);
-            rate = wav_rd32(&c);
-            wav_rd32(&c);
-            wav_rd16(&c);
-            bits = wav_rd16(&c);
-            if (audio_fmt == WAV_FORMAT_EXTENSIBLE) {
-                /* Extension: byte count, valid bits, channel mask,
-                 * then a GUID whose first field is the real tag. */
-                if (chunk_len < 40) {
-                    err = "truncated extensible fmt chunk";
-                    goto done;
-                }
-                c.pos += 2 + 2 + 4;
-                audio_fmt = wav_rd16(&c);
-            }
-            have_fmt = 1;
-        } else if (wav_tag_is(tag, "data") && !have_data) {
-            data_off = c.pos;
-            data_len = chunk_len;
-            have_data = 1;
-        }
-        c.pos = next;
-        /* Chunks are word-aligned; skip the pad byte after odd sizes. */
-        if ((chunk_len & 1) != 0 && c.pos < c.n)
-            c.pos++;
-    }
-    if (!c.ok) {
-        err = "truncated file";
-        goto done;
-    }
-    if (!have_fmt) {
-        err = "missing fmt chunk";
-        goto done;
-    }
-    if (!have_data) {
-        err = "missing data chunk";
-        goto done;
-    }
+    audio_fmt = fmt.audio_fmt;
+    channels = fmt.channels;
+    rate = fmt.rate;
+    bits = fmt.bits;
+    data_off = fmt.data_off;
+    data_len = fmt.data_len;
     if (audio_fmt != WAV_FORMAT_PCM && audio_fmt != WAV_FORMAT_FLOAT) {
         err = "unsupported format (want PCM or float)";
         goto done;
@@ -286,10 +333,108 @@ int wav_read_mono(const char *path, float **samples, wav_info_t *info)
 done:
     free(out);
     free(raw);
-    if (f != NULL)
-        fclose(f);
     if (err != NULL)
         return wav_fail(err);
+    return 0;
+}
+
+int wav_read_s16(const char *path, int16_t **samples,
+    wav_info_t *info)
+{
+    unsigned char *raw = NULL;
+    size_t size = 0;
+    wav_fmt_t fmt;
+    size_t frames, i;
+    const unsigned char *p;
+    int16_t *out = NULL;
+    const char *err = NULL;
+
+    if (path == NULL || samples == NULL || info == NULL) {
+        err = "null argument";
+        goto done;
+    }
+    *samples = NULL;
+    if (wav_load_file(path, &raw, &size, &err) != 0)
+        goto done;
+    if (wav_scan(raw, size, &fmt, &err) != 0)
+        goto done;
+    if (fmt.audio_fmt != WAV_FORMAT_PCM || fmt.bits != 16 ||
+        fmt.channels != 1) {
+        err = "want mono 16-bit PCM";
+        goto done;
+    }
+    if (fmt.rate == 0 || fmt.rate > (unsigned)INT_MAX) {
+        err = "bad fmt values";
+        goto done;
+    }
+    if (fmt.data_len % 2 != 0) {
+        err = "data size misaligned";
+        goto done;
+    }
+    frames = fmt.data_len / 2;
+    if (frames > (size_t)INT_MAX) {
+        err = "file too large";
+        goto done;
+    }
+    info->rate = (int)fmt.rate;
+    info->channels = 1;
+    info->bits = 16;
+    info->samples = (int)frames;
+    if (frames == 0)
+        goto done;
+    out = (int16_t *)malloc(frames * sizeof(*out));
+    if (out == NULL) {
+        err = "out of memory";
+        goto done;
+    }
+    p = raw + fmt.data_off;
+    for (i = 0; i < frames; i++) {
+        int s = (int)p[0] | ((int)p[1] << 8);
+
+        if (s >= 32768)
+            s -= 65536;
+        out[i] = (int16_t)s;
+        p += 2;
+    }
+    *samples = out;
+    out = NULL;
+
+done:
+    free(out);
+    free(raw);
+    if (err != NULL)
+        return wav_fail(err);
+    return 0;
+}
+
+int wav_load_s16(const char *dir, const char *name, int rate,
+    int16_t **samples, int *count)
+{
+    size_t len;
+    char *path = NULL;
+    wav_info_t info;
+    int rc;
+
+    if (dir == NULL || name == NULL || samples == NULL ||
+        count == NULL || rate <= 0)
+        return wav_fail("null argument");
+    *samples = NULL;
+    *count = 0;
+    len = strlen(dir) + 1 + strlen(name) + 1;
+    path = (char *)malloc(len);
+    if (path == NULL)
+        return wav_fail("out of memory");
+    snprintf(path, len, "%s/%s", dir, name);
+    rc = wav_read_s16(path, samples, &info);
+    free(path);
+    if (rc != 0)
+        return rc;
+    if (info.rate != rate) {
+        free(*samples);
+        *samples = NULL;
+        return wav_fail("wrong sample rate");
+    }
+    *count = info.samples;
     return 0;
 }
 

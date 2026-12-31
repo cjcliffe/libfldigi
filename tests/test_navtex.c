@@ -7,9 +7,15 @@
 #include <math.h>
 #include <fldigi/navtex.h>
 
-#include "vectors/navtex_tx_ntx.inc"
-#include "vectors/navtex_tx_stx.inc"
+#include "vectors/navtex_meta.inc"
+#include "wav.h"
 #include "vectors/navtex_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *navtex_tx_ntx;
+static int navtex_tx_ntx_n;
+static int16_t *navtex_tx_stx;
+static int navtex_tx_stx_n;
 
 static const char nav_msg[] =
     "QUICK BROWN FOX 123\r\nSecond line 456? Yes!\x07\r\n"
@@ -136,8 +142,28 @@ static void check_rx(const char *tag, fldi_navtex_config_t *cfg,
     fldi_navtex_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "navtex_tx_ntx.wav",
+            navtex_tx_ntx_rate, &navtex_tx_ntx, &navtex_tx_ntx_n) != 0) {
+        printf("cannot load navtex_tx_ntx.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "navtex_tx_stx.wav",
+            navtex_tx_stx_rate, &navtex_tx_stx, &navtex_tx_stx_n) != 0) {
+        printf("cannot load navtex_tx_stx.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     fldi_navtex_config_t cfg, bad;
     fldi_navtex_t *m;
 

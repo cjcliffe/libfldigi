@@ -6,31 +6,59 @@
 
 #include <fldigi/olivia.h>
 
-#include "vectors/oli_tx_def.inc"
-#include "vectors/oli_tx_alt.inc"
-#include "vectors/oli_tx_rev.inc"
-#include "vectors/oli_tx_8bit.inc"
-#include "vectors/oli_tx_notones.inc"
-#include "vectors/oli_tx_sync.inc"
-#include "vectors/oli_tx_ms1_0.inc"
-#include "vectors/oli_tx_ms1_1.inc"
-#include "vectors/oli_tx_ms1_2.inc"
-#include "vectors/oli_tx_ms1_3.inc"
-#include "vectors/oli_tx_ms1_4.inc"
-#include "vectors/oli_tx_ms2_0.inc"
-#include "vectors/oli_tx_ms2_1.inc"
-#include "vectors/oli_tx_ms2_2.inc"
-#include "vectors/oli_tx_ms2_3.inc"
-#include "vectors/oli_tx_ms2_4.inc"
-#include "vectors/oli_tx_ms3_2.inc"
-#include "vectors/oli_tx_ms3_3.inc"
-#include "vectors/oli_tx_ms3_4.inc"
-#include "vectors/oli_tx_ms4_3.inc"
-#include "vectors/oli_tx_ms4_4.inc"
-#include "vectors/oli_tx_ms5_2.inc"
-#include "vectors/oli_tx_ms5_3.inc"
-#include "vectors/oli_tx_ms5_4.inc"
+#include "vectors/olivia_meta.inc"
+#include "wav.h"
 #include "vectors/olivia_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *oli_tx_def;
+static int oli_tx_def_n;
+static int16_t *oli_tx_alt;
+static int oli_tx_alt_n;
+static int16_t *oli_tx_rev;
+static int oli_tx_rev_n;
+static int16_t *oli_tx_8bit;
+static int oli_tx_8bit_n;
+static int16_t *oli_tx_notones;
+static int oli_tx_notones_n;
+static int16_t *oli_tx_sync;
+static int oli_tx_sync_n;
+static int16_t *oli_tx_ms1_0;
+static int oli_tx_ms1_0_n;
+static int16_t *oli_tx_ms1_1;
+static int oli_tx_ms1_1_n;
+static int16_t *oli_tx_ms1_2;
+static int oli_tx_ms1_2_n;
+static int16_t *oli_tx_ms1_3;
+static int oli_tx_ms1_3_n;
+static int16_t *oli_tx_ms1_4;
+static int oli_tx_ms1_4_n;
+static int16_t *oli_tx_ms2_0;
+static int oli_tx_ms2_0_n;
+static int16_t *oli_tx_ms2_1;
+static int oli_tx_ms2_1_n;
+static int16_t *oli_tx_ms2_2;
+static int oli_tx_ms2_2_n;
+static int16_t *oli_tx_ms2_3;
+static int oli_tx_ms2_3_n;
+static int16_t *oli_tx_ms2_4;
+static int oli_tx_ms2_4_n;
+static int16_t *oli_tx_ms3_2;
+static int oli_tx_ms3_2_n;
+static int16_t *oli_tx_ms3_3;
+static int oli_tx_ms3_3_n;
+static int16_t *oli_tx_ms3_4;
+static int oli_tx_ms3_4_n;
+static int16_t *oli_tx_ms4_3;
+static int oli_tx_ms4_3_n;
+static int16_t *oli_tx_ms4_4;
+static int oli_tx_ms4_4_n;
+static int16_t *oli_tx_ms5_2;
+static int oli_tx_ms5_2_n;
+static int16_t *oli_tx_ms5_3;
+static int oli_tx_ms5_3_n;
+static int16_t *oli_tx_ms5_4;
+static int oli_tx_ms5_4_n;
 
 #define TEST_TOL 1e-4f
 
@@ -165,87 +193,88 @@ typedef struct {
     int fl_trim;
 } olivia_case;
 
-#define OLI_CASE(tag_, t_, b_, vec_, msg_, dec_, rx_, fl_, rev_, \
+#define OLI_CASE(tag_, t_, b_, msg_, dec_, rx_, fl_, rev_, \
     bit8_, st_, sm_, si_, bps_, rtrim_, ftrim_) \
-    { tag_, t_, b_, vec_, 0, 0, msg_, 0, dec_, 0, rx_, 0, fl_, 0, \
+    { tag_, t_, b_, NULL, 0, 0, msg_, 0, dec_, 0, rx_, 0, fl_, 0, \
       rev_, bit8_, st_, sm_, si_, bps_, rtrim_, ftrim_ }
 
 static olivia_case cases[] = {
-    OLI_CASE("def", 8, 500, oli_tx_def, oli_msg_def,
+    OLI_CASE("def", 8, 500, oli_msg_def,
         oli_msg_def, oli_rx_def, oli_fl_def, 0, 1, 1, 8, 4, 3,
         0, 0),
-    OLI_CASE("alt", 16, 1000, oli_tx_alt, oli_msg_alt,
+    OLI_CASE("alt", 16, 1000, oli_msg_alt,
         oli_msg_alt, oli_rx_alt, oli_fl_alt, 0, 1, 1, 8, 4, 4,
         0, 0),
-    OLI_CASE("rev", 8, 500, oli_tx_rev, oli_msg_rev,
+    OLI_CASE("rev", 8, 500, oli_msg_rev,
         oli_msg_rev, oli_rx_rev, oli_fl_rev, 1, 1, 1, 8, 4, 3,
         0, 0),
-    OLI_CASE("x8bit", 8, 500, oli_tx_8bit, oli_msg_x8bit,
+    OLI_CASE("x8bit", 8, 500, oli_msg_x8bit,
         oli_msg_x8bit_dec, oli_rx_x8bit, oli_fl_x8bit, 0, 0, 1,
         8, 4, 3, 0, 1),
-    OLI_CASE("notones", 8, 500, oli_tx_notones, oli_msg_notones,
+    OLI_CASE("notones", 8, 500, oli_msg_notones,
         oli_msg_notones, oli_rx_notones, oli_fl_notones, 0, 1,
         0, 8, 4, 3, 0, 0),
-    OLI_CASE("sync", 8, 500, oli_tx_sync, oli_msg_sync,
+    OLI_CASE("sync", 8, 500, oli_msg_sync,
         oli_msg_sync, oli_rx_sync, oli_fl_sync, 0, 1, 1, 4, 2,
         3, 1, 1),
-    OLI_CASE("ms1_0", 4, 125, oli_tx_ms1_0, oli_msg_ms1_0,
+    OLI_CASE("ms1_0", 4, 125, oli_msg_ms1_0,
         oli_msg_ms1_0, oli_rx_ms1_0, oli_fl_ms1_0, 0, 1, 1, 8,
         4, 2, 0, 0),
-    OLI_CASE("ms1_1", 4, 250, oli_tx_ms1_1, oli_msg_ms1_1,
+    OLI_CASE("ms1_1", 4, 250, oli_msg_ms1_1,
         oli_msg_ms1_1, oli_rx_ms1_1, oli_fl_ms1_1, 0, 1, 1, 8,
         4, 2, 0, 0),
-    OLI_CASE("ms1_2", 4, 500, oli_tx_ms1_2, oli_msg_ms1_2,
+    OLI_CASE("ms1_2", 4, 500, oli_msg_ms1_2,
         oli_msg_ms1_2, oli_rx_ms1_2, oli_fl_ms1_2, 0, 1, 1, 8,
         4, 2, 0, 0),
-    OLI_CASE("ms1_3", 4, 1000, oli_tx_ms1_3, oli_msg_ms1_3,
+    OLI_CASE("ms1_3", 4, 1000, oli_msg_ms1_3,
         oli_msg_ms1_3, oli_rx_ms1_3, oli_fl_ms1_3, 0, 1, 1, 8,
         4, 2, 0, 0),
-    OLI_CASE("ms1_4", 4, 2000, oli_tx_ms1_4, oli_msg_ms1_4,
+    OLI_CASE("ms1_4", 4, 2000, oli_msg_ms1_4,
         oli_msg_ms1_4, oli_rx_ms1_4, oli_fl_ms1_4, 0, 1, 1, 8,
         4, 2, 0, 0),
-    OLI_CASE("ms2_0", 8, 125, oli_tx_ms2_0, oli_msg_ms2_0,
+    OLI_CASE("ms2_0", 8, 125, oli_msg_ms2_0,
         oli_msg_ms2_0, oli_rx_ms2_0, oli_fl_ms2_0, 0, 1, 1, 8,
         4, 3, 0, 0),
-    OLI_CASE("ms2_1", 8, 250, oli_tx_ms2_1, oli_msg_ms2_1,
+    OLI_CASE("ms2_1", 8, 250, oli_msg_ms2_1,
         oli_msg_ms2_1, oli_rx_ms2_1, oli_fl_ms2_1, 0, 1, 1, 8,
         4, 3, 0, 0),
-    OLI_CASE("ms2_2", 8, 500, oli_tx_ms2_2, oli_msg_ms2_2,
+    OLI_CASE("ms2_2", 8, 500, oli_msg_ms2_2,
         oli_msg_ms2_2, oli_rx_ms2_2, oli_fl_ms2_2, 0, 1, 1, 8,
         4, 3, 0, 0),
-    OLI_CASE("ms2_3", 8, 1000, oli_tx_ms2_3, oli_msg_ms2_3,
+    OLI_CASE("ms2_3", 8, 1000, oli_msg_ms2_3,
         oli_msg_ms2_3, oli_rx_ms2_3, oli_fl_ms2_3, 0, 1, 1, 8,
         4, 3, 0, 0),
-    OLI_CASE("ms2_4", 8, 2000, oli_tx_ms2_4, oli_msg_ms2_4,
+    OLI_CASE("ms2_4", 8, 2000, oli_msg_ms2_4,
         oli_msg_ms2_4, oli_rx_ms2_4, oli_fl_ms2_4, 0, 1, 1, 8,
         4, 3, 0, 0),
-    OLI_CASE("ms3_2", 16, 500, oli_tx_ms3_2, oli_msg_ms3_2,
+    OLI_CASE("ms3_2", 16, 500, oli_msg_ms3_2,
         oli_msg_ms3_2, oli_rx_ms3_2, oli_fl_ms3_2, 0, 1, 1, 8,
         4, 4, 0, 0),
-    OLI_CASE("ms3_3", 16, 1000, oli_tx_ms3_3, oli_msg_ms3_3,
+    OLI_CASE("ms3_3", 16, 1000, oli_msg_ms3_3,
         oli_msg_ms3_3, oli_rx_ms3_3, oli_fl_ms3_3, 0, 1, 1, 8,
         4, 4, 0, 0),
-    OLI_CASE("ms3_4", 16, 2000, oli_tx_ms3_4, oli_msg_ms3_4,
+    OLI_CASE("ms3_4", 16, 2000, oli_msg_ms3_4,
         oli_msg_ms3_4, oli_rx_ms3_4, oli_fl_ms3_4, 0, 1, 1, 8,
         4, 4, 0, 0),
-    OLI_CASE("ms4_3", 32, 1000, oli_tx_ms4_3, oli_msg_ms4_3,
+    OLI_CASE("ms4_3", 32, 1000, oli_msg_ms4_3,
         oli_msg_ms4_3, oli_rx_ms4_3, oli_fl_ms4_3, 0, 1, 1, 8,
         4, 5, 0, 0),
-    OLI_CASE("ms4_4", 32, 2000, oli_tx_ms4_4, oli_msg_ms4_4,
+    OLI_CASE("ms4_4", 32, 2000, oli_msg_ms4_4,
         oli_msg_ms4_4, oli_rx_ms4_4, oli_fl_ms4_4, 0, 1, 1, 8,
         4, 5, 0, 0),
-    OLI_CASE("ms5_2", 64, 500, oli_tx_ms5_2, oli_msg_ms5_2,
+    OLI_CASE("ms5_2", 64, 500, oli_msg_ms5_2,
         oli_msg_ms5_2, oli_rx_ms5_2, oli_fl_ms5_2, 0, 1, 1, 8,
         4, 6, 0, 0),
-    OLI_CASE("ms5_3", 64, 1000, oli_tx_ms5_3, oli_msg_ms5_3,
+    OLI_CASE("ms5_3", 64, 1000, oli_msg_ms5_3,
         oli_msg_ms5_3, oli_rx_ms5_3, oli_fl_ms5_3, 0, 1, 1, 8,
         4, 6, 0, 0),
-    OLI_CASE("ms5_4", 64, 2000, oli_tx_ms5_4, oli_msg_ms5_4,
+    OLI_CASE("ms5_4", 64, 2000, oli_msg_ms5_4,
         oli_msg_ms5_4, oli_rx_ms5_4, oli_fl_ms5_4, 0, 1, 1, 8,
         4, 6, 0, 0),
 };
 
 #define OLI_COUNTS(i_, vec_, msg_, dec_, rx_, fl_) \
+    cases[i_].vec = vec_; \
     cases[i_].vec_n = vec_##_n; \
     cases[i_].vec_txn = vec_##_txn; \
     cases[i_].msg_n = msg_##_n; \
@@ -631,8 +660,160 @@ static void test_loopback(void)
     fldi_olivia_free(rx);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_def.wav",
+            oli_tx_def_rate, &oli_tx_def, &oli_tx_def_n) != 0) {
+        printf("cannot load oli_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_alt.wav",
+            oli_tx_alt_rate, &oli_tx_alt, &oli_tx_alt_n) != 0) {
+        printf("cannot load oli_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_rev.wav",
+            oli_tx_rev_rate, &oli_tx_rev, &oli_tx_rev_n) != 0) {
+        printf("cannot load oli_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_8bit.wav",
+            oli_tx_8bit_rate, &oli_tx_8bit, &oli_tx_8bit_n) != 0) {
+        printf("cannot load oli_tx_8bit.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_notones.wav",
+            oli_tx_notones_rate, &oli_tx_notones, &oli_tx_notones_n) != 0) {
+        printf("cannot load oli_tx_notones.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_sync.wav",
+            oli_tx_sync_rate, &oli_tx_sync, &oli_tx_sync_n) != 0) {
+        printf("cannot load oli_tx_sync.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms1_0.wav",
+            oli_tx_ms1_0_rate, &oli_tx_ms1_0, &oli_tx_ms1_0_n) != 0) {
+        printf("cannot load oli_tx_ms1_0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms1_1.wav",
+            oli_tx_ms1_1_rate, &oli_tx_ms1_1, &oli_tx_ms1_1_n) != 0) {
+        printf("cannot load oli_tx_ms1_1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms1_2.wav",
+            oli_tx_ms1_2_rate, &oli_tx_ms1_2, &oli_tx_ms1_2_n) != 0) {
+        printf("cannot load oli_tx_ms1_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms1_3.wav",
+            oli_tx_ms1_3_rate, &oli_tx_ms1_3, &oli_tx_ms1_3_n) != 0) {
+        printf("cannot load oli_tx_ms1_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms1_4.wav",
+            oli_tx_ms1_4_rate, &oli_tx_ms1_4, &oli_tx_ms1_4_n) != 0) {
+        printf("cannot load oli_tx_ms1_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms2_0.wav",
+            oli_tx_ms2_0_rate, &oli_tx_ms2_0, &oli_tx_ms2_0_n) != 0) {
+        printf("cannot load oli_tx_ms2_0.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms2_1.wav",
+            oli_tx_ms2_1_rate, &oli_tx_ms2_1, &oli_tx_ms2_1_n) != 0) {
+        printf("cannot load oli_tx_ms2_1.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms2_2.wav",
+            oli_tx_ms2_2_rate, &oli_tx_ms2_2, &oli_tx_ms2_2_n) != 0) {
+        printf("cannot load oli_tx_ms2_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms2_3.wav",
+            oli_tx_ms2_3_rate, &oli_tx_ms2_3, &oli_tx_ms2_3_n) != 0) {
+        printf("cannot load oli_tx_ms2_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms2_4.wav",
+            oli_tx_ms2_4_rate, &oli_tx_ms2_4, &oli_tx_ms2_4_n) != 0) {
+        printf("cannot load oli_tx_ms2_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms3_2.wav",
+            oli_tx_ms3_2_rate, &oli_tx_ms3_2, &oli_tx_ms3_2_n) != 0) {
+        printf("cannot load oli_tx_ms3_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms3_3.wav",
+            oli_tx_ms3_3_rate, &oli_tx_ms3_3, &oli_tx_ms3_3_n) != 0) {
+        printf("cannot load oli_tx_ms3_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms3_4.wav",
+            oli_tx_ms3_4_rate, &oli_tx_ms3_4, &oli_tx_ms3_4_n) != 0) {
+        printf("cannot load oli_tx_ms3_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms4_3.wav",
+            oli_tx_ms4_3_rate, &oli_tx_ms4_3, &oli_tx_ms4_3_n) != 0) {
+        printf("cannot load oli_tx_ms4_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms4_4.wav",
+            oli_tx_ms4_4_rate, &oli_tx_ms4_4, &oli_tx_ms4_4_n) != 0) {
+        printf("cannot load oli_tx_ms4_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms5_2.wav",
+            oli_tx_ms5_2_rate, &oli_tx_ms5_2, &oli_tx_ms5_2_n) != 0) {
+        printf("cannot load oli_tx_ms5_2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms5_3.wav",
+            oli_tx_ms5_3_rate, &oli_tx_ms5_3, &oli_tx_ms5_3_n) != 0) {
+        printf("cannot load oli_tx_ms5_3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "oli_tx_ms5_4.wav",
+            oli_tx_ms5_4_rate, &oli_tx_ms5_4, &oli_tx_ms5_4_n) != 0) {
+        printf("cannot load oli_tx_ms5_4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     init_cases();
     test_config();
     test_tx_api();

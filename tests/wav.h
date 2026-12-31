@@ -4,6 +4,7 @@
 
 /* Test support: minimal WAV reader/writer for reference vectors.
  * Not part of the libfldigi public API. */
+#include <stdint.h>
 
 typedef struct {
     int rate;
@@ -18,6 +19,20 @@ typedef struct {
  *  malloc'd (NULL when the file holds no frames); the caller frees
  *  it. Returns 0 on success, -1 on failure; see wav_last_error(). */
 int wav_read_mono(const char *path, float **samples, wav_info_t *info);
+
+/** Read a mono 16-bit PCM WAV file to exact int16 samples.
+ *  *samples is malloc'd (NULL when the file holds no frames);
+ *  the caller frees it. Returns 0 on success, -1 on failure;
+ *  see wav_last_error(). */
+int wav_read_s16(const char *path, int16_t **samples,
+    wav_info_t *info);
+
+/** Load a reference vector by file name from a directory,
+ *  verifying its sample rate. *samples is malloc'd; the caller
+ *  frees it. Returns 0 on success, -1 on failure; see
+ *  wav_last_error(). */
+int wav_load_s16(const char *dir, const char *name, int rate,
+    int16_t **samples, int *count);
 
 /** Write mono float samples as 16-bit PCM. Clamps out-of-range input.
  *  Returns 0 on success, -1 on failure; see wav_last_error(). */

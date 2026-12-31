@@ -7,16 +7,29 @@
 #include <math.h>
 #include <fldigi/fsq.h>
 
-#include "vectors/fsq_tx_def.inc"
-#include "vectors/fsq_tx_und.inc"
-#include "vectors/fsq_tx_mix.inc"
-#include "vectors/fsq_tx_nul.inc"
-#include "vectors/fsq_tx_m15.inc"
-#include "vectors/fsq_tx_m2.inc"
-#include "vectors/fsq_tx_m3.inc"
-#include "vectors/fsq_tx_m45.inc"
-#include "vectors/fsq_tx_m6.inc"
+#include "vectors/fsq_meta.inc"
+#include "wav.h"
 #include "vectors/fsq_rx.inc"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *fsq_tx_def;
+static int fsq_tx_def_n;
+static int16_t *fsq_tx_und;
+static int fsq_tx_und_n;
+static int16_t *fsq_tx_mix;
+static int fsq_tx_mix_n;
+static int16_t *fsq_tx_nul;
+static int fsq_tx_nul_n;
+static int16_t *fsq_tx_m15;
+static int fsq_tx_m15_n;
+static int16_t *fsq_tx_m2;
+static int fsq_tx_m2_n;
+static int16_t *fsq_tx_m3;
+static int fsq_tx_m3_n;
+static int16_t *fsq_tx_m45;
+static int fsq_tx_m45_n;
+static int16_t *fsq_tx_m6;
+static int fsq_tx_m6_n;
 
 static int fails = 0;
 
@@ -135,8 +148,70 @@ static void check_rx(const char *tag, fldi_fsq_config_t *cfg,
     fldi_fsq_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_def.wav",
+            fsq_tx_def_rate, &fsq_tx_def, &fsq_tx_def_n) != 0) {
+        printf("cannot load fsq_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_und.wav",
+            fsq_tx_und_rate, &fsq_tx_und, &fsq_tx_und_n) != 0) {
+        printf("cannot load fsq_tx_und.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_mix.wav",
+            fsq_tx_mix_rate, &fsq_tx_mix, &fsq_tx_mix_n) != 0) {
+        printf("cannot load fsq_tx_mix.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_nul.wav",
+            fsq_tx_nul_rate, &fsq_tx_nul, &fsq_tx_nul_n) != 0) {
+        printf("cannot load fsq_tx_nul.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_m15.wav",
+            fsq_tx_m15_rate, &fsq_tx_m15, &fsq_tx_m15_n) != 0) {
+        printf("cannot load fsq_tx_m15.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_m2.wav",
+            fsq_tx_m2_rate, &fsq_tx_m2, &fsq_tx_m2_n) != 0) {
+        printf("cannot load fsq_tx_m2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_m3.wav",
+            fsq_tx_m3_rate, &fsq_tx_m3, &fsq_tx_m3_n) != 0) {
+        printf("cannot load fsq_tx_m3.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_m45.wav",
+            fsq_tx_m45_rate, &fsq_tx_m45, &fsq_tx_m45_n) != 0) {
+        printf("cannot load fsq_tx_m45.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "fsq_tx_m6.wav",
+            fsq_tx_m6_rate, &fsq_tx_m6, &fsq_tx_m6_n) != 0) {
+        printf("cannot load fsq_tx_m6.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     static const unsigned char msg[] = "QUICK BROWN FOX 123?";
     static const unsigned char mix[] = "The Quick Brown 123?";
     static const unsigned char nul[] = { 'A', 0, 'B' };

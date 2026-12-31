@@ -6,22 +6,42 @@
 
 #include <fldigi/mfsk.h>
 
-#include "vectors/mfsk_tx_def.inc"
-#include "vectors/mfsk_tx_alt.inc"
-#include "vectors/mfsk_tx_ms4.inc"
-#include "vectors/mfsk_tx_ms8.inc"
-#include "vectors/mfsk_tx_ms11.inc"
-#include "vectors/mfsk_tx_ms16.inc"
-#include "vectors/mfsk_tx_ms22.inc"
-#include "vectors/mfsk_tx_ms31.inc"
-#include "vectors/mfsk_tx_ms32.inc"
-#include "vectors/mfsk_tx_ms64.inc"
-#include "vectors/mfsk_tx_ms128.inc"
-#include "vectors/mfsk_tx_ms640.inc"
-#include "vectors/mfsk_tx_ms1280.inc"
-#include "vectors/mfsk_tx_rev.inc"
-#include "vectors/mfsk_tx_pic.inc"
-#include "vectors/mfsk_tx_pic2.inc"
+#include "vectors/mfsk_meta.inc"
+#include "wav.h"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *mfsk_tx_def;
+static int mfsk_tx_def_n;
+static int16_t *mfsk_tx_alt;
+static int mfsk_tx_alt_n;
+static int16_t *mfsk_tx_ms4;
+static int mfsk_tx_ms4_n;
+static int16_t *mfsk_tx_ms8;
+static int mfsk_tx_ms8_n;
+static int16_t *mfsk_tx_ms11;
+static int mfsk_tx_ms11_n;
+static int16_t *mfsk_tx_ms16;
+static int mfsk_tx_ms16_n;
+static int16_t *mfsk_tx_ms22;
+static int mfsk_tx_ms22_n;
+static int16_t *mfsk_tx_ms31;
+static int mfsk_tx_ms31_n;
+static int16_t *mfsk_tx_ms32;
+static int mfsk_tx_ms32_n;
+static int16_t *mfsk_tx_ms64;
+static int mfsk_tx_ms64_n;
+static int16_t *mfsk_tx_ms128;
+static int mfsk_tx_ms128_n;
+static int16_t *mfsk_tx_ms640;
+static int mfsk_tx_ms640_n;
+static int16_t *mfsk_tx_ms1280;
+static int mfsk_tx_ms1280_n;
+static int16_t *mfsk_tx_rev;
+static int mfsk_tx_rev_n;
+static int16_t *mfsk_tx_pic;
+static int mfsk_tx_pic_n;
+static int16_t *mfsk_tx_pic2;
+static int mfsk_tx_pic2_n;
 
 #define TEST_TOL 1e-4f
 
@@ -230,7 +250,7 @@ static void test_tx_multi(void)
         FLDI_MFSK22, FLDI_MFSK31, FLDI_MFSK32, FLDI_MFSK64,
         FLDI_MFSK128, FLDI_MFSK64L, FLDI_MFSK128L
     };
-    static const int16_t *vecs[] = {
+    const int16_t *vecs[] = {
         mfsk_tx_ms4, mfsk_tx_ms8, mfsk_tx_ms11, mfsk_tx_ms16,
         mfsk_tx_ms22, mfsk_tx_ms31, mfsk_tx_ms32, mfsk_tx_ms64,
         mfsk_tx_ms128, mfsk_tx_ms640, mfsk_tx_ms1280
@@ -313,7 +333,7 @@ static void test_rx_multi(void)
         FLDI_MFSK22, FLDI_MFSK31, FLDI_MFSK32, FLDI_MFSK64,
         FLDI_MFSK128, FLDI_MFSK64L, FLDI_MFSK128L
     };
-    static const int16_t *vecs[] = {
+    const int16_t *vecs[] = {
         mfsk_tx_ms4, mfsk_tx_ms8, mfsk_tx_ms11, mfsk_tx_ms16,
         mfsk_tx_ms22, mfsk_tx_ms31, mfsk_tx_ms32, mfsk_tx_ms64,
         mfsk_tx_ms128, mfsk_tx_ms640, mfsk_tx_ms1280
@@ -590,8 +610,112 @@ static void test_spans(void)
     fldi_mfsk_free(m);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_def.wav",
+            mfsk_tx_def_rate, &mfsk_tx_def, &mfsk_tx_def_n) != 0) {
+        printf("cannot load mfsk_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_alt.wav",
+            mfsk_tx_alt_rate, &mfsk_tx_alt, &mfsk_tx_alt_n) != 0) {
+        printf("cannot load mfsk_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms4.wav",
+            mfsk_tx_ms4_rate, &mfsk_tx_ms4, &mfsk_tx_ms4_n) != 0) {
+        printf("cannot load mfsk_tx_ms4.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms8.wav",
+            mfsk_tx_ms8_rate, &mfsk_tx_ms8, &mfsk_tx_ms8_n) != 0) {
+        printf("cannot load mfsk_tx_ms8.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms11.wav",
+            mfsk_tx_ms11_rate, &mfsk_tx_ms11, &mfsk_tx_ms11_n) != 0) {
+        printf("cannot load mfsk_tx_ms11.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms16.wav",
+            mfsk_tx_ms16_rate, &mfsk_tx_ms16, &mfsk_tx_ms16_n) != 0) {
+        printf("cannot load mfsk_tx_ms16.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms22.wav",
+            mfsk_tx_ms22_rate, &mfsk_tx_ms22, &mfsk_tx_ms22_n) != 0) {
+        printf("cannot load mfsk_tx_ms22.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms31.wav",
+            mfsk_tx_ms31_rate, &mfsk_tx_ms31, &mfsk_tx_ms31_n) != 0) {
+        printf("cannot load mfsk_tx_ms31.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms32.wav",
+            mfsk_tx_ms32_rate, &mfsk_tx_ms32, &mfsk_tx_ms32_n) != 0) {
+        printf("cannot load mfsk_tx_ms32.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms64.wav",
+            mfsk_tx_ms64_rate, &mfsk_tx_ms64, &mfsk_tx_ms64_n) != 0) {
+        printf("cannot load mfsk_tx_ms64.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms128.wav",
+            mfsk_tx_ms128_rate, &mfsk_tx_ms128, &mfsk_tx_ms128_n) != 0) {
+        printf("cannot load mfsk_tx_ms128.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms640.wav",
+            mfsk_tx_ms640_rate, &mfsk_tx_ms640, &mfsk_tx_ms640_n) != 0) {
+        printf("cannot load mfsk_tx_ms640.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_ms1280.wav",
+            mfsk_tx_ms1280_rate, &mfsk_tx_ms1280, &mfsk_tx_ms1280_n) != 0) {
+        printf("cannot load mfsk_tx_ms1280.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_rev.wav",
+            mfsk_tx_rev_rate, &mfsk_tx_rev, &mfsk_tx_rev_n) != 0) {
+        printf("cannot load mfsk_tx_rev.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_pic.wav",
+            mfsk_tx_pic_rate, &mfsk_tx_pic, &mfsk_tx_pic_n) != 0) {
+        printf("cannot load mfsk_tx_pic.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "mfsk_tx_pic2.wav",
+            mfsk_tx_pic2_rate, &mfsk_tx_pic2, &mfsk_tx_pic2_n) != 0) {
+        printf("cannot load mfsk_tx_pic2.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_config();
     test_tx();
     test_tx_multi();

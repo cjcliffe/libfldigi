@@ -6,9 +6,16 @@
 #include <math.h>
 #include <fldigi/rtty.h>
 
-#include "vectors/rtty_tx_def_shaped.inc"
-#include "vectors/rtty_tx_def_plain.inc"
-#include "vectors/rtty_tx_alt.inc"
+#include "vectors/rtty_meta.inc"
+#include "wav.h"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *rtty_tx_def_shaped;
+static int rtty_tx_def_shaped_n;
+static int16_t *rtty_tx_def_plain;
+static int rtty_tx_def_plain_n;
+static int16_t *rtty_tx_alt;
+static int rtty_tx_alt_n;
 
 #define TEST_TOL 1e-4f
 
@@ -468,8 +475,34 @@ static void test_reverse(void)
     fldi_rtty_free(rx);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "rtty_tx_def_shaped.wav",
+            rtty_tx_def_shaped_rate, &rtty_tx_def_shaped, &rtty_tx_def_shaped_n) != 0) {
+        printf("cannot load rtty_tx_def_shaped.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "rtty_tx_def_plain.wav",
+            rtty_tx_def_plain_rate, &rtty_tx_def_plain, &rtty_tx_def_plain_n) != 0) {
+        printf("cannot load rtty_tx_def_plain.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "rtty_tx_alt.wav",
+            rtty_tx_alt_rate, &rtty_tx_alt, &rtty_tx_alt_n) != 0) {
+        printf("cannot load rtty_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_config();
     test_tx();
     test_tx_alt();

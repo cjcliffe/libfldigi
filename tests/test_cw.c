@@ -6,8 +6,14 @@
 #include <math.h>
 #include <fldigi/cw.h>
 
-#include "vectors/cw_tx_def.inc"
-#include "vectors/cw_tx_alt.inc"
+#include "vectors/cw_meta.inc"
+#include "wav.h"
+
+/* Transmit vectors, loaded at runtime from tests/vectors. */
+static int16_t *cw_tx_def;
+static int cw_tx_def_n;
+static int16_t *cw_tx_alt;
+static int cw_tx_alt_n;
 
 #define TEST_TOL 1e-4f
 
@@ -341,8 +347,28 @@ static void test_loopback(void)
     fldi_cw_free(rx);
 }
 
+static int load_vectors(void)
+{
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cw_tx_def.wav",
+            cw_tx_def_rate, &cw_tx_def, &cw_tx_def_n) != 0) {
+        printf("cannot load cw_tx_def.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    if (wav_load_s16(FLDIGI_VECTORS_DIR, "cw_tx_alt.wav",
+            cw_tx_alt_rate, &cw_tx_alt, &cw_tx_alt_n) != 0) {
+        printf("cannot load cw_tx_alt.wav: %s\n",
+            wav_last_error());
+        return -1;
+    }
+    return 0;
+}
+
 int main(void)
 {
+    if (load_vectors() != 0)
+        return 1;
+
     test_config();
     test_tx();
     test_rx();
