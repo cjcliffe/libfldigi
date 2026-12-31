@@ -189,6 +189,13 @@ the suite.
   and zero-initializes the transmit bit
   register whose high bits upstream
   never read.
+- THOR runs the bandpass filter in
+  double precision through its own
+  radix-2 overlap-add convolver; the
+  pad tail sits on a static-burst
+  knife-edge that float rounding
+  straddles, so the float shared
+  core cannot hold it.
 - FSQ gates decoded characters on the
   upstream signal metric with an
   explicit on/off switch and level,

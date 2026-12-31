@@ -335,8 +335,8 @@ static void test_rx(void)
         framehard, 25, 45, NULL, 0, 2);
     fldi_thor_default_config(&cfg);
     cfg.soft_bits = 0;
-    check_rx("rx-mixA", &cfg, thor_tx_def, thor_tx_def_n, frame,
-        38, 58, NULL, 0, 2);
+    check_rx("rx-mixA", &cfg, thor_tx_def, thor_tx_def_n,
+        framehard, 38, 58, NULL, 0, 2);
     fldi_thor_default_config(&cfg);
     cfg.soft_symbols = 0;
     check_rx("rx-mixB", &cfg, thor_tx_def, thor_tx_def_n, frame,

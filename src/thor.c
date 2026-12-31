@@ -14,7 +14,6 @@
 
 #include <fldigi/complex.h>
 #include <fldigi/thor.h>
-#include <fldigi/fftfilt.h>
 
 #define THOR_PI 3.141592653589793
 #define THOR_TWOPI (2.0 * THOR_PI)
@@ -757,6 +756,201 @@ static int thor_varidec(unsigned int symbol)
     return -1;
 }
 
+/* Double-precision overlap-add filter matching upstream fftfilt
+ * sample for sample in exact arithmetic. THOR's pad tail sits on
+ * a static-burst knife-edge that float rounding straddles, so the
+ * float shared core cannot hold it; the radix-2 transform below
+ * keeps the full double path. */
+#define THOR_FILTLEN 1024
+#define THOR_FILTHALF 512
+#define THOR_FILTNTWID 1023
+
+typedef struct {
+    thor_cmplx filter[THOR_FILTLEN];
+    thor_cmplx timedata[THOR_FILTLEN];
+    thor_cmplx freqdata[THOR_FILTLEN];
+    thor_cmplx output[THOR_FILTLEN];
+    thor_cmplx ovlbuf[THOR_FILTHALF];
+    thor_cmplx ht[THOR_FILTLEN];
+    thor_cmplx twiddle[THOR_FILTNTWID];
+    int inptr;
+    int pass;
+} thor_filt;
+
+static void thor_filt_fft(thor_cmplx *a,
+    const thor_cmplx *twiddle, int inverse)
+{
+    int i, j, s, k, m, base;
+
+    j = 0;
+    for (i = 1; i < THOR_FILTLEN; i++) {
+        int bit = THOR_FILTLEN >> 1;
+
+        for (; j & bit; bit >>= 1)
+            j ^= bit;
+        j ^= bit;
+        if (i < j) {
+            thor_cmplx t = a[i];
+
+            a[i] = a[j];
+            a[j] = t;
+        }
+    }
+    base = 0;
+    for (s = 1; s <= 10; s++) {
+        m = 1 << s;
+        for (k = 0; k < THOR_FILTLEN; k += m) {
+            for (j = 0; j < m / 2; j++) {
+                thor_cmplx w = twiddle[base + j];
+                thor_cmplx u = a[k + j];
+                thor_cmplx v = a[k + j + m / 2];
+                double vr, vi;
+
+                if (inverse)
+                    w.im = -w.im;
+                vr = v.re * w.re - v.im * w.im;
+                vi = v.re * w.im + v.im * w.re;
+                a[k + j].re = u.re + vr;
+                a[k + j].im = u.im + vi;
+                a[k + j + m / 2].re = u.re - vr;
+                a[k + j + m / 2].im = u.im - vi;
+            }
+        }
+        base += m / 2;
+    }
+    if (inverse) {
+        for (i = 0; i < THOR_FILTLEN; i++) {
+            a[i].re /= THOR_FILTLEN;
+            a[i].im /= THOR_FILTLEN;
+        }
+    }
+}
+
+static double thor_filt_sinc(double fc, int i, int len)
+{
+    if (i == len / 2)
+        return 2.0 * fc;
+    return sin(2.0 * THOR_PI * fc * (double)(i - len / 2)) /
+        (THOR_PI * (double)(i - len / 2));
+}
+
+static double thor_filt_blackman(int i, int len)
+{
+    return 0.42 - 0.50 *
+        cos(2.0 * THOR_PI * (double)i / (double)len) +
+        0.08 * cos(4.0 * THOR_PI * (double)i / (double)len);
+}
+
+static void thor_filt_design(thor_filt *f, double f1, double f2)
+{
+    int i, s, j, base, lowpass, highpass;
+    double scale;
+
+    for (i = 0; i < THOR_FILTLEN; i++) {
+        f->filter[i].re = 0.0;
+        f->filter[i].im = 0.0;
+        f->timedata[i].re = 0.0;
+        f->timedata[i].im = 0.0;
+        f->freqdata[i].re = 0.0;
+        f->freqdata[i].im = 0.0;
+        f->output[i].re = 0.0;
+        f->output[i].im = 0.0;
+        f->ht[i].re = 0.0;
+        f->ht[i].im = 0.0;
+    }
+    for (i = 0; i < THOR_FILTHALF; i++) {
+        f->ovlbuf[i].re = 0.0;
+        f->ovlbuf[i].im = 0.0;
+    }
+    f->inptr = 0;
+    lowpass = (f2 != 0.0);
+    highpass = (f1 != 0.0);
+    for (i = 0; i < THOR_FILTHALF; i++) {
+        f->ht[i].re = 0.0;
+        f->ht[i].im = 0.0;
+        if (lowpass)
+            f->ht[i].re += thor_filt_sinc(f2, i, THOR_FILTHALF);
+        if (highpass)
+            f->ht[i].re -= thor_filt_sinc(f1, i, THOR_FILTHALF);
+    }
+    if (highpass && f2 < f1)
+        f->ht[THOR_FILTHALF / 2].re += 1.0;
+    for (i = 0; i < THOR_FILTHALF; i++) {
+        double w = thor_filt_blackman(i, THOR_FILTHALF);
+
+        f->ht[i].re *= w;
+        f->ht[i].im *= w;
+    }
+    base = 0;
+    for (s = 1; s <= 10; s++) {
+        int mlen = 1 << s;
+
+        for (j = 0; j < mlen / 2; j++) {
+            double ang = THOR_TWOPI * j / mlen;
+
+            f->twiddle[base + j].re = cos(ang);
+            f->twiddle[base + j].im = -sin(ang);
+        }
+        base += mlen / 2;
+    }
+    for (i = 0; i < THOR_FILTLEN; i++)
+        f->freqdata[i] = f->ht[i];
+    thor_filt_fft(f->freqdata, f->twiddle, 0);
+    for (i = 0; i < THOR_FILTLEN; i++)
+        f->filter[i] = f->freqdata[i];
+    scale = 0.0;
+    for (i = 0; i < THOR_FILTHALF; i++) {
+        double mag = thor_abs(f->filter[i]);
+
+        if (mag > scale)
+            scale = mag;
+    }
+    if (scale != 0.0) {
+        for (i = 0; i < THOR_FILTLEN; i++) {
+            f->filter[i].re /= scale;
+            f->filter[i].im /= scale;
+        }
+    }
+    f->pass = 1;
+}
+
+static int thor_filt_run(thor_filt *f, thor_cmplx in,
+    const thor_cmplx **out)
+{
+    int i;
+
+    f->timedata[f->inptr++] = in;
+    if (f->inptr < THOR_FILTHALF)
+        return 0;
+    if (f->pass)
+        f->pass--;
+    for (i = 0; i < THOR_FILTLEN; i++)
+        f->freqdata[i] = f->timedata[i];
+    thor_filt_fft(f->freqdata, f->twiddle, 0);
+    for (i = 0; i < THOR_FILTLEN; i++) {
+        double re = f->freqdata[i].re * f->filter[i].re -
+            f->freqdata[i].im * f->filter[i].im;
+        double im = f->freqdata[i].re * f->filter[i].im +
+            f->freqdata[i].im * f->filter[i].re;
+
+        f->freqdata[i].re = re;
+        f->freqdata[i].im = im;
+    }
+    thor_filt_fft(f->freqdata, f->twiddle, 1);
+    for (i = 0; i < THOR_FILTHALF; i++) {
+        f->output[i].re =
+            f->ovlbuf[i].re + f->freqdata[i].re;
+        f->output[i].im =
+            f->ovlbuf[i].im + f->freqdata[i].im;
+        f->ovlbuf[i] = f->freqdata[i + THOR_FILTHALF];
+    }
+    f->inptr = 0;
+    if (f->pass)
+        return 0;
+    *out = f->output;
+    return THOR_FILTHALF;
+}
+
 struct fldi_thor {
     fldi_thor_mode_t mode;
     double center;
@@ -789,7 +983,7 @@ struct fldi_thor {
     unsigned int twosym;
     thor_fir hilbert;
     thor_sfft binsfft[THOR_MAXFFTS];
-    fldi_fftfilt_t *fft;
+    thor_filt ff;
     thor_movavg syncfilter;
     thor_cmplx *pipe;
     unsigned int pipeptr;
@@ -984,8 +1178,6 @@ static void free_internals(fldi_thor_t *m)
     for (i = 0; i < THOR_MAXFFTS; i++)
         thor_sfft_free(&m->binsfft[i]);
     thor_movavg_free(&m->syncfilter);
-    fldi_fftfilt_free(m->fft);
-    m->fft = NULL;
     free(m->pipe);
     m->pipe = NULL;
     thor_viterbi_free(&m->dec);
@@ -1043,14 +1235,11 @@ static int build(fldi_thor_t *m, const fldi_thor_config_t *cfg)
         return -1;
     if (thor_fir_init_hilbert(&m->hilbert, THOR_HILBERTLEN) != 0)
         goto fail;
-    m->fft = fldi_fftfilt_alloc(1024);
-    if (m->fft == NULL)
-        goto fail;
     f1 = (THOR_FIRSTIF - 0.5 * m->filter_bw * m->bandwidth) /
         (double)m->samplerate;
     f2 = (THOR_FIRSTIF + 0.5 * m->filter_bw * m->bandwidth) /
         (double)m->samplerate;
-    fldi_fftfilt_create_filter(m->fft, (float)f1, (float)f2);
+    thor_filt_design(&m->ff, f1, f2);
     m->basetone = (int)floor(THOR_BASEFREQ * (double)m->symlen /
         (double)m->samplerate + 0.5);
     if (m->slowcpu) {
@@ -1658,7 +1847,7 @@ int fldi_thor_rx_feed(fldi_thor_t *m, const float *samples,
     for (pos = 0; pos < n; pos++) {
         thor_cmplx zref;
         thor_cmplx zsingle = { 0.0, 0.0 };
-        const fldi_complex_f *zp;
+        const thor_cmplx *zp;
         int n_out;
         int i, k;
 
@@ -1667,11 +1856,7 @@ int fldi_thor_rx_feed(fldi_thor_t *m, const float *samples,
         thor_fir_run(&m->hilbert, zref, &zref);
         zref = thor_mixer(m, 0, zref);
         if (m->filter) {
-            fldi_complex_f zin;
-
-            zin.re = (float)zref.re;
-            zin.im = (float)zref.im;
-            n_out = fldi_fftfilt_run(m->fft, zin, &zp);
+            n_out = thor_filt_run(&m->ff, zref, &zp);
         } else {
             zsingle = zref;
             zp = NULL;
@@ -1686,8 +1871,7 @@ int fldi_thor_rx_feed(fldi_thor_t *m, const float *samples,
                 thor_cmplx z, zk;
 
                 if (m->filter) {
-                    z.re = (double)zp[i].re;
-                    z.im = (double)zp[i].im;
+                    z = zp[i];
                 } else {
                     z = zsingle;
                 }
