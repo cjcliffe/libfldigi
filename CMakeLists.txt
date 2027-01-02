@@ -23,7 +23,7 @@ if(MSVC)
     target_compile_options(kissfft PRIVATE /wd4267)
 endif()
 
-add_library(fldigi STATIC
+add_library(fldigi
     src/version.c
     src/fft.c
     src/window.c
@@ -56,6 +56,16 @@ if(UNIX)
 endif()
 
 target_compile_options(fldigi PRIVATE ${FLDIGI_STRICT_FLAGS})
+if(BUILD_SHARED_LIBS)
+    # The vendored objects join the shared link, so they need
+    # position-independent code too.
+    set_target_properties(kissfft PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
+if(BUILD_SHARED_LIBS AND MSVC)
+    # No export annotations in the headers; export everything,
+    # matching the Unix default visibility.
+    set_target_properties(fldigi PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
 
 if(FLDIGI_BUILD_TESTS)
     enable_testing()
@@ -64,5 +74,8 @@ if(FLDIGI_BUILD_TESTS)
 endif()
 
 include(GNUInstallDirs)
-install(TARGETS fldigi ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS fldigi
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY include/fldigi DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
